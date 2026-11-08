@@ -1,6 +1,6 @@
 # Progress and resource register
 
-Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are complete. PR #1 delivered the Jira/GitHub foundations; PR #2 delivered the local fixture MCP transport. Owner-authorized, rebase-merged PR #3 now delivers the mocked read-only adapter and five-tool surface at e79fcbe. All nine adapter/tools ACs have evidence: reviewed/delivered patches and tree match, main CI passes 92 tests, Jira navigation works for the merged PR and both delivered commits, and remote/local feature branches are deleted with local main synchronized. The adapter/tools Task is Done; status, Resolution Done and resolution date were independently verified, and the paginated project consistency audit found no mismatches. The local authentication implementation is published in PR #4 at 2f52ae2 with 140 passing tests, clean-clone/start/dev evidence and required CI passing. Owner intent/spec/AC/plan approvals were verified against unchanged snapshots; the Task is In Review. Native code/security reviews completed on that head; the separate owner merge decision remains pending. Hosting, real provider/client connections and live YNAB data remain later work. This register is an index, not a replacement for Jira requirements or owner approvals.
+Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are complete. PR #1 delivered the Jira/GitHub foundations; PR #2 delivered the local fixture MCP transport. Owner-authorized, rebase-merged PR #3 now delivers the mocked read-only adapter and five-tool surface at e79fcbe. All nine adapter/tools ACs have evidence: reviewed/delivered patches and tree match, main CI passes 92 tests, Jira navigation works for the merged PR and both delivered commits, and remote/local feature branches are deleted with local main synchronized. The adapter/tools Task is Done; status, Resolution Done and resolution date were independently verified, and the paginated project consistency audit found no mismatches. Owner-authorized, rebase-merged PR #4 delivers local mocked owner authentication at 926cf70. All eight authentication ACs passed: reviewed/delivered tree and patch match, main CI passes 140 tests, delivered Jira navigation works, remote/local branches are removed and local main is clean. Independent Jira read-back verified Done/category done, Resolution Done and resolution date; the complete consistency audit is clean. Phase 3a A3 tenant selection/compatibility review has started; Auth0 requires renewed sign-in before current account state can be inspected. Hosting, real provider/client connections and live YNAB data remain later work. This register is an index, not a replacement for Jira requirements or owner approvals.
 
 ## Resource register — no credentials or financial data
 
@@ -19,12 +19,12 @@ Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are compl
 | Jira site / cloud ID | Existing personal site verified through browser and Atlassian plugin; Jira Free plan verified in Atlassian Administration on 2026-11-07. Keep identifiers in 1Password. |
 | Jira space/project key | YNAB — changed on the existing ynab-mcp project and verified after reload and through the Atlassian plugin on 2026-11-07. |
 | Intent/epic issue URL | Not created |
-| Current implementation issue URL | Local authentication Task In Review; intent draft-r1, spec-r1/ac-r1 and plan-r1 approved and unchanged. PR #4 published; separate merge decision pending. Site-specific URLs omitted. |
+| Current implementation issue URL | Local mocked authentication Task Done; approved intent/spec/AC/plan unchanged and all eight ACs evidenced. Phase 3a A3 tenant-selection setup is next; site-specific URLs omitted. |
 | Spec / Plan / Acceptance criteria field IDs | Discovered and verified through Jira metadata and the saved Task on 2026-11-07. All three are space-scoped rich-text Paragraph fields shared by Task and Bug layouts. IDs omitted from this public register; saving the mapping to 1Password remains pending. |
 | GitHub for Atlassian installation scope | Connected on 2026-11-07. Owner approved Jira terms/permissions, GitHub identity authorization and repository permissions; completed GitHub authenticator check. Installed GitHub settings verify Only select repositories with exactly tzehon/ynab-mcp. Jira confirms tzehon is now connected and Only select repos connected. Site/installation identifiers remain private. |
 | GitHub issue autolinks | Numeric YNAB- autolink configured; actual PR issue link and commit → associated PR → issue navigation verified. Commit title itself displayed as plain text. Exact Jira destination omitted from this register. |
 | Merge method and cleanup | Owner selected rebase merging and branch cleanup on 2026-11-07. GitHub read-back: allow_rebase_merge=true, allow_squash_merge=false, allow_merge_commit=false, delete_branch_on_merge=true. Supersedes earlier squash default; retain Jira keys in every delivered commit. |
-| Auth0 tenant / issuer / API audience | Account access verified on 2026-11-07; one existing development tenant listed, with prior gateway-lab applications. YNAB tenant selection, issuer verification and API configuration deferred to Phase 3a; identifiers stay private. |
+| Auth0 tenant / issuer / API audience | Phase 3a A3 started on 2026-11-08. Current Dashboard session requires sign-in; tenant selection and compatibility-setting inspection are pending. Prior 2026-11-07 inspection found an existing development tenant with gateway-lab applications; recheck before reuse and prefer isolation for tenant-wide changes. No provider settings changed. |
 | Auth0 client registration route | Planned: separate explicitly registered clients; see Phase 3a |
 | Client application IDs (non-secret) | Not configured |
 | Private identity/secret register item name | 1Password Secure Note: YNAB MCP deployment; saved per user confirmation on 2026-11-07; contents not inspected |
@@ -33,9 +33,9 @@ Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are compl
 | Railway service URL / exact MCP URL | Not configured |
 | Tested Node / npm / SDK / Codex versions | Node 26.13.0/npm 11.20.0; SDK server/client 2.4.0, Node adapter 2.1.2 and runtime jose 6.2.15. PR #4 clean-clone and Linux CI pass 140 tests; both SDK eras pass protected loopback start/dev. Codex CLI 0.163.0 and desktop 26.1103.41825 were verified on 2026-11-07; actual hosted clients remain untested. |
 | Local development tools | Git 2.56.0; GitHub CLI 2.103.3; version commands and GitHub CLI authentication verified on 2026-11-07. |
-| Local application checkout | Clean feature branch YNAB-4-local-owner-auth at 2f52ae2f5af95f0dcb65db951199ccc0e2ad3ae4, matching published branch; PR #4 open. Main remains e79fcbe. Retain unmerged branches. |
+| Local application checkout | Clean main at 926cf704aa8c1806ba55f86d8485a4c93f5983b5, matching origin/main after PR #4 rebase delivery. Remote/local feature branches deleted after patch/tree equivalence checks. |
 | Git commit identity policy | User selected GitHub profile name and verified GitHub no-reply email for research and ynab-mcp; repository-local overrides verified in both. Global settings unchanged; reapply after cloning on each machine. |
-| Application CI workflow + job names | Required bootstrap-tests and pr-metadata pass for PR #4 at 2f52ae2 in run 42443790560, including 140 tests. Final evidence-edit run verified passing; only AC-8 remains pending. Masked origin secret and existing workflow unchanged. |
+| Application CI workflow + job names | PR #4 final evidence-edit run 42443790560 passed required bootstrap-tests and pr-metadata on reviewed 2f52ae2. Delivered main run 42451482652 passes 140 tests; PR-only metadata job skipped as designed. Masked origin secret and workflow unchanged. |
 | Last successful deployed commit / deployment link | None |
 | Last good rollback deployment | None |
 | Last guide revision used | `8952807a72d5d33dfc18cf842c3688c1e0e561fe` verified by Phase 0.4 fast-forward-only refresh on 2026-11-07; subsequent checkpoint changes are recorded in this file’s Git history. |
@@ -47,7 +47,7 @@ Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are compl
 - [x] P1-links: Actual issue → PR/branch commit and PR/commit → issue verified on PR #1. Delivered f068ad1 returns via its associated PR in two clicks; Jira lists all three rebased commits and the merged PR.
 - [x] P2: First intent/spec/plan accepted with explicit revision evidence; owner plan-r1 approval verified on 2026-11-07.
 - [x] P3: First local fixture slice delivered through PR #2: MCP transport, ynab_list_plans contract and meaningful checks pass. Additional read-only tools/adapter remain separate backlog work.
-- [ ] P3-auth: Auth configuration implemented; missing/invalid/unauthorized credentials rejected.
+- [ ] P3-auth: Local mocked authentication delivered through PR #4; real provider, hosted authorization and actual-client acceptance remain unverified.
 - [ ] P4: Railway fixture deployment healthy; stable URL and deployed SHA recorded.
 - [ ] P5-Codex: Owner can use fixture tools from Codex; negative authorization tests pass.
 - [ ] P5-ChatGPT: Owner can use fixture tools from ChatGPT; selected auth route verified.
@@ -182,7 +182,9 @@ Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are compl
 - [x] 2026-11-08 owner plan approval verified against the exact saved snapshot; all approved fields unchanged. Task In Progress and issue branch created from refreshed main. Published PR #4 at 2f52ae2; separate merge authorization remains required.
 - [x] Local implementation and PR publication: 140 tests pass locally and in a fresh clone; exact install and protected start/dev harnesses pass both SDK eras; five focused mutations detected and restored. Required PR CI passes.
 - [x] Final-head native code review completed at 11:38:39 and security review at 11:41:13 Asia/Singapore on 2f52ae2; no code findings or inline threads.
-- [ ] Separate owner merge and post-merge traceability/cleanup/closure remain gates. Auth0 configuration (including later token-profile verification), Railway/bootstrap deployment, actual-client sign-ins and live YNAB access are excluded from this issue.
+- [x] 2026-11-08 owner explicitly approved rebase merge and cleanup. PR #4 delivered at 926cf70 with identical reviewed patch/tree; main CI passes 140 tests. Jira Development lists the merged PR and delivered commit; browser Jira → commit → PR → issue navigation succeeds. Remote/local branches deleted and main synchronized.
+- [x] Independent closure read-back: Done/category done, Resolution Done with ID and populated resolution date; complete consistency audit empty. All eight authentication ACs passed. Local mock results do not establish hosted/provider/client/live-data success.
+- [ ] A3 tenant selection: current official Auth0 tenant and resource-compatibility documentation reviewed on 2026-11-08. Dashboard requires renewed sign-in; open browser handed to owner. Next inspect existing tenant/apps and compatibility toggles, choose reuse versus isolation, and record private values in 1Password. No tenant, API, client or setting created/changed.
 
 ## Completion verification safeguard
 
@@ -195,14 +197,14 @@ Guided execution started on 7 November 2026. Phase 0 and Phase 1 setup are compl
 
 Chapter checkpoint mapping: J1–J3/G1 establish P1; G2 is completed at C6 and establishes P1-links. C1–C4 establish P2. C5–C6 describe the repeating implementation/review cycle. RD-01–RD-06 establish P4 and contribute to P3-auth; Chapter 05 establishes both client checkpoints before RD-07 enables P5-live. RD-08 plus the recovery procedure establishes P6-recovery.
 
-- Last updated (date/time/time zone): 2026-11-08 11:43 Asia/Singapore
-- Current phase/checkpoint: Phase 3a A1–A2 local authentication implemented and published for review; hosted/client/live checkpoints remain incomplete.
-- Current Jira issue + approved revision: local authentication Task In Review; intent draft-r1, spec-r1/ac-r1 and plan-r1 approved and unchanged.
-- Current app branch/PR and commit: YNAB-4-local-owner-auth at 2f52ae2f5af95f0dcb65db951199ccc0e2ad3ae4; https://github.com/tzehon/ynab-mcp/pull/4 open. Main remains e79fcbe; retain unmerged branches.
-- Last observed successful check: full check 140/140, fresh-clone exact install/check/start/dev, both SDK eras and five mutation checks. Required CI https://github.com/tzehon/ynab-mcp/actions/runs/42443790560 passes both jobs. Jira Development lists PR #4 and the feature commit; browser Jira-to-commit and commit-to-PR-to-issue navigation verified. Native code/security reviews completed on this head; no code findings or inline threads. Project consistency audit is clean with no further page.
-- Blocker or decision needed: separate explicit owner rebase-merge decision is required. Approved Jira fields remain unchanged; application main is untouched.
-- Next concrete action: after explicit owner merge authorization, recheck approvals/reviews/CI, rebase-merge the expected head, verify delivered patches/tree/main CI and Jira links, clean branches, then independently verify Jira closure. No provider/deployment/live-data setup.
-- Where evidence lives: approved fields, personal decisions, retrieved snapshots and separate implementation report in Jira; PR #4 contains the eight-AC evidence map and approval links. Site-specific identifiers and snapshot contents remain outside public Git.
+- Last updated (date/time/time zone): 2026-11-08 13:41 Asia/Singapore
+- Current phase/checkpoint: Phase 3a A1–A2 local mocked authentication delivered; A3 tenant selection/compatibility review started. Hosted/client/live checkpoints remain incomplete.
+- Current Jira issue + approved revision: local authentication Task Done; intent draft-r1, spec-r1/ac-r1 and plan-r1 unchanged. All eight ACs evidenced and closure independently verified.
+- Current app branch/PR and commit: clean main at 926cf704aa8c1806ba55f86d8485a4c93f5983b5, matching origin/main; https://github.com/tzehon/ynab-mcp/pull/4 rebase-merged. Remote/local issue branches removed. Reviewed 2f52ae2 and delivered 926cf70 have identical tree and patch.
+- Last observed successful check: delivered main CI https://github.com/tzehon/ynab-mcp/actions/runs/42451482652 passes all 140 tests. Delivered Jira/PR/commit navigation verified. Direct read-back verifies Done/category done, Resolution Done and resolution date; complete project audit has no mismatches or next page.
+- Blocker or decision needed: Auth0 Dashboard session expired; owner must sign in using their usual method/1Password. No credentials requested in chat and no provider settings changed.
+- Next concrete action: after sign-in, inspect current Auth0 tenant/apps and required compatibility toggles; select a suitable tenant, preferring isolation if shared changes affect gateway applications. Keep private identifiers in 1Password; finish A3 before Railway domain/bootstrap work. Any application extension still follows staged Jira approval and PR review.
+- Where evidence lives: unchanged approved fields, personal revision decisions, snapshots and separate delivery/closure reports in Jira; merged PR #4 records all eight ACs and delivered evidence. This public register contains generic setup progress only.
 
 ## Decision log
 
@@ -276,3 +278,5 @@ Record links to decisions in Jira, not duplicated specifications.
 | 2026-11-08 | Owner plan approval verified; local authentication PR published | Approved fields unchanged; PR #4 at 2f52ae2, 140 passing tests, clean-clone/start/dev and mutation evidence, required CI passing. Task In Review. Final-head code/security reviews completed; separate owner merge remains pending. |
 
 | 2026-11-08 | Final authentication review handoff verified | PR #4 remains open at reviewed 2f52ae2. Code/security reviews completed; no code findings or inline threads. Final evidence-edit CI 42443790560 passes 140 tests and metadata; only AC-8 pending. Approved fields unchanged and premerge navigation verified. Await separate explicit owner rebase-merge decision before delivery/cleanup/closure. |
+
+| 2026-11-08 | Owner explicitly approved PR #4 rebase merge and cleanup, then next step | Delivered 926cf70 matches reviewed tree/patch; main CI passes 140 tests, Jira navigation verified, branches removed and all eight ACs complete. Independent Done/Resolution/date read-back and complete audit passed. A3 started; Auth0 sign-in required before tenant selection. No provider changes. |
