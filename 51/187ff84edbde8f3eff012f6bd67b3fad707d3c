@@ -1,0 +1,21 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_444ec447b4ac57 3,31,33,195-198,211-212,216-217,302-303
+ynab-mcp-sdlc-guide/04-railway-deployment.md
+  s_1d643f41a6b8a6::t_444ec447b4ac57 30-34,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "51187ff84edbde8f3eff012f6bd67b3fad707d3c",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
