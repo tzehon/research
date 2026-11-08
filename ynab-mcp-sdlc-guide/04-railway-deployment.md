@@ -27,12 +27,14 @@ Keep this chapter open alongside `PROGRESS.md`. At each checkpoint, record compl
 
 ## RD-02 — Create the project from GitHub
 
-1. In Railway, choose **New Project → Deploy from GitHub repo**.
-2. If prompted, connect GitHub and grant the Railway GitHub App access to the chosen repository. Select `tzehon/ynab-mcp` only after that repository exists.
-3. Choose **Add variables** so you can configure the service before its first deployment. Railway's alternative **Deploy Now** starts a build immediately. [Railway GitHub quick start](https://docs.railway.com/quick-start)
+**Observed UI correction — 8 November 2026:** selecting the repository immediately created a project and started deployment in this account. The documented **Add variables** prompt did not appear. Treat repository selection or source connection as a possible deployment action, even if no button says Deploy.
+
+1. First confirm the repository contains reviewed, deployable fixture-only code and that the owner has authorized the first deployment. The earlier loopback/mock-key slices are not deployable. If only reserving a domain before code is ready, inspect **New Project → Empty Project** and an unconnected service instead; verify each action in the current UI. That alternative creation sequence has not yet been exercised by this walkthrough. When resuming, reuse the existing recorded private project/service rather than creating a duplicate.
+2. If prompted, connect GitHub and grant the Railway GitHub App access to only the chosen repository, after reviewing its actual permissions. Installing the app and selecting a deployment source are separate steps. Keep the service source disconnected until the deployment prerequisites and first-release approval are satisfied.
+3. Only when deployment is authorized, use the GitHub source route. If **Add variables** is offered, use it to finish configuration first. If an unexpected deployment starts, abort it, independently verify that no deployment remains active, and disconnect the service source/branch if needed to prevent retries on future pushes. Apply and verify staged settings; a draft disconnection is insufficient. Do not claim a successful release from a build alone. The [Railway GitHub quick start](https://docs.railway.com/quick-start) described an intermediate prompt at the time of this check, but live UI behavior differed.
 4. Name the project `ynab-mcp` and the service `ynab-mcp`. Select the intended environment, ordinarily `production`; fixture mode makes the first run a test of this same installation.
 5. Keep project visibility private. A public HTTP domain is independent of Railway project visibility; public project visibility can expose service and deployment logs. [Railway projects](https://docs.railway.com/projects)
-6. In the service's source settings, select `main`. Leave PR preview environments off for the first release, and do not add a database or volume.
+6. When ready for the approved deployment, select `main` as the service source branch and enable **Wait for CI**. Before that checkpoint, leave the source disconnected. Leave PR preview environments off for the first release, and do not add a database or volume.
 
 **Checkpoint:** record the project URL and project, service, environment, and workspace IDs. Record the connected repository and branch. These are the durable resume coordinates.
 
