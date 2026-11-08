@@ -25,6 +25,8 @@ Pause A5 Google credentials and A6/A7 Auth0 client creation until this compariso
 
 ## O1 — Specify and approve the new slice
 
+The next hosted authorization intent is drafted in Jira and awaiting owner approval. Its scope keeps tools on fixtures while preparing secure hosting and actual-client qualification. Read PROGRESS.md for the resume checkpoint; do not infer hosted approval from the completed local slice.
+
 Search Jira for an existing matching issue before creating one. Draft the owner-only OAuth intent, then separately obtain spec/AC and implementation-plan approval. Resolve these design choices in Jira:
 
 - An integrated authorization/consent UI, exact upstream and downstream callback paths, and session binding across both OAuth legs. Specify approved client registration, exact redirects, PKCE, resource/audience and code replay protection. Existing API token validation alone does not implement these duties.
