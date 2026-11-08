@@ -1,0 +1,14 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  h_60534644ebf874 3,31,195-196,210-211,215-216,299-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d6e25d07e16883a08d83d4c8e1be8fb28c9778e6",
+  "prompts": {},
+  "humans": {
+    "h_60534644ebf874": {
+      "author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
