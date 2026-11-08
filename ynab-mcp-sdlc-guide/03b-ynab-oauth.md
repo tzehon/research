@@ -1,6 +1,6 @@
 # Integrated YNAB sign-in — architecture and delivery plan
 
-**Desired flow selected on 8 November 2026; architecture and implementation pending.** This replaces the earlier personal access token (PAT) route and pauses the separate Google/Auth0 login setup. Existing delivered Jira approvals cover local mocked behavior; they do not approve this new implementation. Follow the normal intent → spec/AC → plan → implementation → reviewed PR → owner-authorized rebase merge process before deployment.
+**Components selected and synthetically validated on 8 November 2026; implementation and live qualification pending.** This replaces the earlier personal access token (PAT) route and pauses the separate Google/Auth0 login setup. Existing delivered Jira approvals cover local mocked behavior; they do not approve this new implementation. Follow the normal intent → spec/AC → plan → implementation → reviewed PR → owner-authorized rebase merge process before deployment.
 
 ## Intended experience
 
@@ -15,7 +15,9 @@ There are still two authorization boundaries, but one guided connection experien
 
 The [MCP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization) permits a colocated or separate authorization server. Its [proxy security guidance](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices) requires audience separation and per-client consent. YNAB's OAuth API is an upstream grant provider; its documented flow alone is not proof that it can directly serve all MCP authorization/discovery requirements.
 
-Compare a maintained OAuth authorization-server/bridge component with an Auth0-brokered YNAB connection. For either candidate, prove support for YNAB code exchange plus PKCE, stable account identification, protected access/refresh-token custody, MCP discovery/resource handling, intended Codex/ChatGPT registration and consent, and the deployment/cost model. Do not assume a generic Auth0 social connection also provides the token lifecycle needed by the adapter. Do not hand-roll an authorization server merely to skip setup.
+**Selection recorded:** [the component evaluation](authorization-component-evaluation.md) selects oidc-provider 9.13.3 plus oauth4webapi 3.8.8 after comparing Auth0 and FastMCP. All 14 synthetic probe checks passed; real clients, live YNAB, durable storage and user-facing consent remain unverified. The local mocked-provider intent is drafted in Jira and awaits owner approval. O0 component research is complete; this does not complete hosted authentication.
+
+When revisiting the decision, compare a maintained OAuth authorization-server/bridge component with an Auth0-brokered YNAB connection. For either candidate, prove support for YNAB code exchange plus PKCE, stable account identification, protected access/refresh-token custody, MCP discovery/resource handling, intended Codex/ChatGPT registration and consent, and the deployment/cost model. Do not assume a generic Auth0 social connection also provides the token lifecycle needed by the adapter. Do not hand-roll an authorization server merely to skip setup.
 
 Before issuance, bind the upstream account to the permitted owner using a server-verified account identifier. Verify YNAB's documented user-identity endpoint/schema and actual returned account ID in a controlled setup; do not treat an opaque token as an identity assertion, guess a subject from email, or automatically make the first public visitor the owner. Define a private, one-time owner enrollment mechanism or preconfigured allowlist in the approved design.
 

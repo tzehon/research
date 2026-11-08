@@ -1,0 +1,21 @@
+{
+  "node": "v26.13.0",
+  "checks": 14,
+  "results": [
+    "discovery: exact issuer, S256, response issuer advertised",
+    "native public client: PKCE code exchange yields RS256 at+jwt with exact MCP audience/owner/scope",
+    "MCP token rejected for wrong audience",
+    "authorization code replay rejected",
+    "wrong PKCE verifier rejected",
+    "missing PKCE rejected",
+    "unknown resource rejected",
+    "unregistered callback rejected without redirect",
+    "token resource substitution rejected",
+    "confidential web client: code + PKCE + client_secret_post succeeds",
+    "incorrect confidential-client credential rejected",
+    "upstream callback state mismatch rejected",
+    "YNAB-shaped code response without ID token accepted; secret-post, callback and PKCE serialized",
+    "YNAB-shaped refresh exchange serialized and parsed"
+  ],
+  "limits": "Synthetic loopback protocol probe only; automatic synthetic login/consent, memory storage. No live YNAB/Auth0, actual Codex/ChatGPT, persistent store, deployment or production security validated."
+}
