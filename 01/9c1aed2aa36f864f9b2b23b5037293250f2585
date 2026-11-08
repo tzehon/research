@@ -1,0 +1,37 @@
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_1d643f41a6b8a6::t_ea4747879a9b94 3,18-20
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_ea4747879a9b94 3,22,28-29,215-223,235-237,239-242,334-335
+ynab-mcp-sdlc-guide/README.md
+  s_1d643f41a6b8a6::t_ea4747879a9b94 7
+ynab-mcp-sdlc-guide/authorization-component-evaluation.md
+  s_1d643f41a6b8a6::t_7f6e913a366e2e 1-68
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/.gitignore
+  s_1d643f41a6b8a6::t_96e610583526ed 1-2
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/README.md
+  s_1d643f41a6b8a6::t_277c4cfd689b79 1-18
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/package-lock.json
+  s_1d643f41a6b8a6::t_67c87f854c5b68 1-471
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/package.json
+  s_1d643f41a6b8a6::t_0b25a3c1f3233d 1-14
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/probe.mjs
+  s_1d643f41a6b8a6::t_40e8747c9a556b 1-96
+ynab-mcp-sdlc-guide/evidence/auth-component-probe/results.json
+  s_1d643f41a6b8a6::t_16788a113e69bf 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "019c1aed2aa36f864f9b2b23b5037293250f2585",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
