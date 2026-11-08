@@ -1,0 +1,57 @@
+ynab-mcp-sdlc-guide/03a-authentication.md
+  s_eb80e8fdbdac14::t_b5407ab53860b2 72,77-88
+  s_eb80e8fdbdac14::t_a2b372df87db8d 3-5,15,20-21,71,76
+  s_eb80e8fdbdac14::t_2fe7579ca06083 89
+ynab-mcp-sdlc-guide/05-client-connections.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 26,85,101
+ynab-mcp-sdlc-guide/templates/AGENTS.md
+  s_eb80e8fdbdac14::t_337ea32a8db290 29
+  s_eb80e8fdbdac14::t_a2b372df87db8d 31
+ynab-mcp-sdlc-guide/04-railway-deployment.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 7,79,82,84,116,124-127,129
+  s_eb80e8fdbdac14::t_337ea32a8db290 5,68
+  s_eb80e8fdbdac14::t_c886d26f8fe24e 6
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_eb80e8fdbdac14::t_5e5e90763fe3f3 1,3,7-10,12,14-23,28,30,41,53
+  s_eb80e8fdbdac14::t_cfc0360aaaab79 2,4-6,11,13,24-27,29,31-40,42-48,50-52,54-63
+  s_eb80e8fdbdac14::t_337ea32a8db290 49
+ynab-mcp-sdlc-guide/README.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 7,22,37-38,42,46,48-50,55
+  s_1d643f41a6b8a6::t_141334a1887433 5,27,31
+  s_eb80e8fdbdac14::t_dc42f5494b25c2 6
+ynab-mcp-sdlc-guide/templates/backlog.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 15-17
+  s_eb80e8fdbdac14::t_337ea32a8db290 5-6
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_141334a1887433 3,22,28-30,209-213,226-227,231-232,321-324
+ynab-mcp-sdlc-guide/06-operate-and-resume.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 31,100,129
+ynab-mcp-sdlc-guide/00-preflight.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 77,89,92,96
+ynab-mcp-sdlc-guide/03-build-server.md
+  s_eb80e8fdbdac14::t_a2b372df87db8d 124-126,128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d266144ddd7a8981b45361e9b0c4b79023dae921",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    },
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
