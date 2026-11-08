@@ -23,7 +23,7 @@ Record these **non-secret** values in the deployment issue or portable progress 
 | Client registrations | Separate Auth0 registrations for Codex and ChatGPT |
 | Initial data mode | `DATA_MODE=fixtures` |
 
-Do not confuse the three credentials: the user's Auth0 login establishes their identity; an Auth0 access token authorizes that person to use this MCP server; `YNAB_ACCESS_TOKEN` authorizes the server's upstream requests. Only the last credential accesses YNAB. Store it in Railway's secret variables. Neither client receives it, and it is never a tool argument or result.
+The revised flow is [Connect YNAB](03b-ynab-oauth.md): the authorization component binds the verified YNAB owner and issues a separate MCP token. Upstream YNAB access/refresh tokens stay in the protected durable server store; neither client receives them, and they are never tool arguments/results. The Auth0-specific commands below are a paused alternative pending issuer selection; do not configure them as the integrated flow before its specification is approved.
 
 The default design uses explicit OAuth client registrations: a public native Codex client and a confidential ChatGPT web client. It avoids requiring open dynamic registration or a custom OAuth proxy. Client IDs may be recorded; client secrets, authorization codes, access tokens and refresh tokens may not. A model API key is unnecessary for this server: it exposes YNAB tools and does not call an OpenAI model API.
 
@@ -82,7 +82,7 @@ Use MCP Inspector to exercise protocol-level listing/calls. In Codex and ChatGPT
 
 ## Reconnect without redeploying
 
-**New computer:** install/sign into Codex, add the same endpoint and public client ID, verify that machine's callback, and log into Auth0 again. Recreate local configuration rather than copying token caches. The Railway service, YNAB PAT and ChatGPT plugin do not need redeployment solely because you changed computers.
+**New computer:** install/sign into Codex, add the same endpoint and public client ID, verify that machine's callback, and log into Auth0 again. Recreate local configuration rather than copying token caches. The Railway service, stored YNAB OAuth grant and ChatGPT plugin do not need redeployment solely because you changed computers.
 
 **New ChatGPT device:** use the same account/workspace, locate the installed plugin, and reconnect if prompted. A different account/workspace is a separate connection and may lack permission. Never widen `AUTH_ALLOWED_SUBJECT` merely to clear an authorization error.
 
@@ -98,7 +98,7 @@ Use MCP Inspector to exercise protocol-level listing/calls. In Codex and ChatGPT
 | Callback mismatch | Exact displayed URI, scheme, host, path and loopback port |
 | `invalid_client` | Correct dedicated registration, secret/method, credential expiry or accidental CIMD selection |
 | Login succeeds; MCP returns 401/403 | Verified issuer/audience, `ynab:read`, allowed subject and resource compatibility |
-| MCP succeeds; YNAB fails | Server-side PAT, budget allowlist and upstream status; do not rotate client auth blindly |
+| MCP succeeds; YNAB fails | Server-side OAuth grant/refresh state, budget allowlist and upstream status; do not rotate client auth blindly |
 | Old/missing tools | Deployment SHA, metadata refresh and a new conversation |
 
 Save only redacted error codes, correlation IDs and deployment references. Tokens do not belong in troubleshooting screenshots. Finish this chapter only when both clients pass the matrix and the Jira issue links to that evidence.

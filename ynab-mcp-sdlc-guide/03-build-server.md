@@ -121,38 +121,8 @@ Use local signing keys or mocks for deterministic auth tests. Keep live client s
 
 **Checkpoint P3:** a fresh clone passes `npm ci`/`npm run check`; fixture MCP list/call succeeds; changes are reviewed, linked and merged. Implement [authentication](03a-authentication.md) before using any live YNAB data.
 
-## 3.7 Attach YNAB only after Phase 5 fixture authentication passes
+## 3.7 Connect YNAB through OAuth after the revised authentication design is approved
 
-1. In the YNAB web app, open Account Settings → Developer Settings → Personal Access Tokens and generate a token for your own application. Save it directly to your secret manager. [YNAB token setup](https://api.ynab.com/)
-2. Add it as Railway `YNAB_ACCESS_TOKEN`, with `DATA_MODE` still `fixtures` until the allowlist is set.
-3. Discover/select your intended plan ID privately with the one-time lookup below. Keep the response local; never attach it to a public PR.
-4. Set `YNAB_ALLOWED_BUDGET_IDS` to the selected IDs and switch `DATA_MODE=live` only when the server validates all required fields at startup. An empty allowlist must deny live access.
-5. Call one list tool and one bounded read from each client, compare privately with YNAB's own UI, and record only pass/fail plus redacted evidence links.
+The owner replaced the PAT route on 8 November 2026. Follow [the integrated YNAB OAuth plan](03b-ynab-oauth.md), starting with architecture validation and a new Jira intent/spec/AC/plan. Do not generate a PAT or copy an access token into Railway/client configuration.
 
-A PAT is not a read-only security boundary. The first release's adapter and tool set must prevent writes. Do not distribute your personal token to other users. Multi-user access requires a separate upstream authorization and per-user credential design.
-
-### Private one-time plan-ID lookup
-
-Run this manually in your own Bash/zsh terminal with Node installed, not in CI or a recorded/shared agent session. After the first command, paste the PAT at the hidden input and press Enter; it is not part of the command text. The script prints only plan names and IDs so you can choose the intended plan. It does not write a file. If your password manager can inject the environment variable securely, use that instead of the first two commands.
-
-```sh
-read -r -s YNAB_ACCESS_TOKEN
-export YNAB_ACCESS_TOKEN
-node --input-type=module <<'JS'
-const token = process.env.YNAB_ACCESS_TOKEN;
-if (!token) throw new Error('YNAB_ACCESS_TOKEN is required');
-const response = await fetch('https://api.ynab.com/v1/plans', {
-  headers: { Authorization: `Bearer ${token}` },
-  signal: AbortSignal.timeout(15000)
-});
-if (!response.ok) throw new Error(`YNAB lookup failed: HTTP ${response.status}`);
-const result = await response.json();
-if (!Array.isArray(result.data?.plans)) throw new Error('Unexpected YNAB response');
-for (const plan of result.data.plans) {
-  console.log(JSON.stringify({ id: plan.id, name: plan.name }));
-}
-JS
-unset YNAB_ACCESS_TOKEN
-```
-
-Run the final `unset` even if the request fails. Record selected IDs in the private deployment configuration and clear the terminal output if needed. This privileged administrative lookup is not exposed as an unrestricted public MCP tool; the deployed list tool still returns only allowlisted plans.
+The new work includes MCP authorization, owner account binding, client consent, YNAB code flow with PKCE and read-only scope, persistent protected tokens, refresh, disconnect and private plan selection. The delivered mock-only application does not implement these features. Enable budget reads only after both clients pass fixture authorization checks and the owner approves live enablement. Record narrow read results privately.

@@ -28,7 +28,7 @@ If two machines edit the register concurrently, reconcile it using Jira/GitHub/R
 3. Clone or update the **existing** `tzehon/ynab-mcp` repository. Verify remote and Git identity, then fetch branches and select the recorded work branch. Check for uncommitted work before switching. If only the initialization commit exists and no work branch is recorded, keep that checkout for inspection; create a feature branch before making application changes.
 4. Install the runtime version recorded in `.node-version`, then run `npm ci` and `npm run check` once the application has those files/scripts. Do not regenerate the lockfile merely because the new machine has a newer npm version.
 5. Reauthenticate Jira in the selected Codex environment and verify that it reads the intended issue. Then re-add/login to the existing remote YNAB MCP endpoint as described in [client connections](05-client-connections.md).
-6. You do not need the YNAB PAT on a machine that only uses the hosted service. Local development should use fixtures. A controlled live-adapter diagnostic is a separate task with temporary local secret access.
+6. You do not need YNAB OAuth tokens on a machine that only uses the hosted service. Local development should use fixtures. A controlled live-adapter diagnostic is a separate task with temporary local secret access.
 7. Sign into Railway only if you need deployment administration. Select/link the existing workspace/project/environment/service IDs, confirm them, and inspect current deployment before changing anything.
 8. Compare the actual active deployment SHA with the register and GitHub. Resolve differences before resuming release work.
 
@@ -97,7 +97,7 @@ Follow Railway's [deployment action instructions](https://docs.railway.com/deplo
 4. Repeat negative auth checks and a narrow authorized smoke test. Confirm both clients use the expected endpoint.
 5. Create a revert/fix PR so `main` reflects the desired state. A dashboard rollback does not rewrite Git history.
 
-For YNAB PAT rotation, create/store the replacement privately, update Railway, deploy/test a narrow read, then revoke the old PAT. If suspected compromised, revoke immediately and accept downtime while replacing it. For ChatGPT client-secret rotation, update the product's connection and private record; the resource server does not consume that secret. Do not rotate unrelated credentials while diagnosing a wrong callback URL.
+For YNAB OAuth recovery, use the approved disconnect/revocation and reconnect flow. Verify durable token replacement and resume refresh; do not restore stale grants from a backup or manually paste a replacement PAT. If a grant is compromised, revoke it through verified provider controls and accept downtime while reconnecting. For ChatGPT client-secret rotation, update the product's connection and private record; the resource server does not consume that secret. Do not rotate unrelated credentials while diagnosing a wrong callback URL.
 
 ## 6.7 Later automation, in order
 
@@ -126,6 +126,6 @@ Decide whether a range means commits reachable from one ref but not another, and
 
 ## 6.9 Later writes, multiple users, or teardown
 
-Write tools need a separate accepted design: explicit preview/confirmation, amount/date validation, duplicate protection, test-plan data and recovery behavior. Never unlock arbitrary upstream HTTP requests. Multi-user access needs individual YNAB OAuth grants, credential isolation and per-user authorization; do not put several users behind your personal PAT.
+Write tools need a separate accepted design: explicit preview/confirmation, amount/date validation, duplicate protection, test-plan data and recovery behavior. Never unlock arbitrary upstream HTTP requests. Multi-user access needs individual YNAB OAuth grants, credential isolation and per-user authorization; do not put several users behind the owner's OAuth grant.
 
 For intentional teardown: record what should be retained, disconnect the clients, revoke the project-specific YNAB credential, remove the Railway service/project after confirming IDs and billing impact, and remove only this project's Auth0 registrations. Preserve Jira/GitHub history unless you specifically intend to delete it. Do not delete a shared tenant, account or unrelated Railway project. Record the teardown so the next machine does not attempt to resume a removed deployment.

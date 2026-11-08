@@ -1,6 +1,8 @@
 # Phase 3a — authenticate the owner before exposing YNAB
 
-The recommended design uses Auth0 as an external authorization server and the MCP service as a token-validating resource server. Configure two ordinary, explicitly registered OAuth clients: **Codex Native** and **ChatGPT Regular Web Application**. Keep `DATA_MODE=fixtures` and omit `YNAB_ACCESS_TOKEN` throughout this chapter.
+**Paused alternative, 8 November 2026:** the owner now wants integrated YNAB sign-in. Follow [03b — revised authentication plan](03b-ynab-oauth.md) before continuing A5–A7. The Auth0-specific steps below preserve prior setup context; they are not the currently selected login architecture.
+
+The earlier design uses Auth0 as an external authorization server and the MCP service as a token-validating resource server. Configure two ordinary, explicitly registered OAuth clients: **Codex Native** and **ChatGPT Regular Web Application**. Keep `DATA_MODE=fixtures` and omit `YNAB_ACCESS_TOKEN` throughout this chapter.
 
 This is a proposed integration, not a tested login. Current OpenAI documentation supports static OAuth client credentials when supplied. Verify the fields in your actual ChatGPT account before proceeding. [Custom MCP authentication options](https://developers.openai.com/api/docs/guides/custom-mcp-server)
 
@@ -10,13 +12,13 @@ This is a proposed integration, not a tested login. Current OpenAI documentation
 You sign in to Auth0
   -> Auth0 issues a token for this exact MCP resource
   -> Railway validates that token and permits only your subject
-  -> Railway uses its separate YNAB PAT for an allowlisted upstream read
+  -> Railway uses its separate stored YNAB OAuth token for an allowlisted upstream read
 ```
 
 - Auth0 login must not allow every person in a tenant to see your finances. Require your exact subject under the configured issuer.
 - The YNAB token belongs only in the server's secret store. Do not return it to a tool caller.
-- The server does not implement an authorization server, store refresh tokens, or exchange a client's MCP token with YNAB.
-- The server needs no OAuth client secret. ChatGPT's confidential-client secret goes into the ChatGPT connection form and your password manager; Codex's public client has no secret.
+- The earlier Auth0 resource-server slice does not implement an authorization server. The revised OAuth design adds a maintained authorization component and protected upstream refresh-token storage; never exchange or forward a client's MCP token as a YNAB credential.
+- The MCP resource-validation role needs no OAuth client secret, but the proposed YNAB OAuth component needs its own confidential credentials. ChatGPT's confidential-client secret goes into the ChatGPT connection form and your password manager; Codex's public client has no secret.
 
 ## A2 — Implement the resource-server checks
 
@@ -66,10 +68,24 @@ Record the final endpoint, for example `https://YOUR-SERVICE.up.railway.app/mcp`
 4. Under API **Settings → Application Access Policy**, set **User-Delegated Access** to **Per-app authorization** and **Client Access** to **No apps allowed**. After creating both clients below, open **Application Access**, edit each intended client, grant User-Delegated Access, and select `ynab:read`. Client-credentials access is not needed. If this API already has RBAC enabled, assign `ynab:read` to your owner user; requested scope alone may not grant it. [Access policies](https://auth0.com/docs/get-started/apis/api-access-policies-for-applications), [RBAC behavior](https://auth0.com/docs/get-started/apis/enable-role-based-access-control-for-apis)
 Auth0 may automatically create a **Test Application** with a new API. Inspect Application Access after creation; do not use the generated app as either intended client. Keep machine-to-machine access denied and verify no `ynab:read` grant to default/test apps. Anonymous access is an add-on in the observed UI; do not enable it or grant anonymous permissions.
 
-5. Select the login connection you will use. If creating a database connection/user, create your own user through the dashboard, use a unique password and complete verification as required. Enable that connection for the two clients below.
-6. Find your user record in **User Management → Users**. Privately record its stable User ID/subject, for example an actual `auth0|...` or provider-specific subject. Configure `AUTH_ALLOWED_SUBJECT` with this exact value. A display name or email is not a substitute.
+5. Earlier option: **Google sign-in through Auth0** (subsequently paused for integrated YNAB sign-in on 2026-11-08). Reuse the tenant's existing `google-oauth2` connection under **Authentication → Social**; do not create a duplicate password user. Follow A5-G below to configure your own Google OAuth credentials and complete a real sign-in. Enable this connection for the two intended clients in A6/A7.
+6. Find the resulting user record in **User Management → Users**. Privately record its actual stable User ID/subject (normally provider-prefixed, such as `google-oauth2|...`), connection and email-verification state. Configure `AUTH_ALLOWED_SUBJECT` with this exact observed value. A display name, email or guessed Google account ID is not a substitute.
 
 The application must compare the validated token's `sub` under `AUTH_ISSUER` with this configured subject on every request. A different user who can sign in must still be rejected. Keep subject and plan IDs in the private register if you do not want them in the research repo.
+
+### A5-G — Configure Google as the login provider (paused alternative)
+
+Google authenticates the person to Auth0; Auth0 issues the MCP access token. This does not authorize access to YNAB budgets. The later server-side YNAB credential remains a separate setup step. Your existing Google account is reusable; the OAuth registration owned by YNAB is not your application's registration.
+
+1. Inspect the existing Google connection before changing it. A new tenant may already have one using Auth0 development keys. Those keys are for testing only; use a dedicated Google OAuth registration for the lasting setup. [Auth0 Google setup](https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/google), [development-key limitations](https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/devkeys).
+2. In Google Cloud Console, inspect existing projects and reuse this project's recorded registration when resuming from another machine. If none exists, create a dedicated project such as **YNAB MCP Auth**, without enabling billing or provisioning compute. Record its exact project ID privately.
+3. Open **Google Auth Platform** and configure the app branding as **YNAB MCP**, with your chosen support/contact email. Use an **External** audience for a personal Google account and initially keep **Testing**, adding only the owner's chosen Google account as a test user. Review any displayed terms before accepting them.
+4. Request identity scopes only: `openid`, `email`, `profile`. Do not enable Gmail, Drive, Calendar, other Google data scopes or offline access. Google login is not a reason to grant access to those services.
+5. Create a **Web application** OAuth client for the Auth0 Google connection. Its authorized JavaScript origin is the exact Auth0 HTTPS origin; its redirect URI is that origin plus `/login/callback`. These are the Google-to-Auth0 callback settings, separate from the Codex/ChatGPT-to-Auth0 callbacks in A6/A7. Avoid wildcards and do not use the Railway `/mcp` URL as Google's callback.
+6. Save Google's client ID and secret in **1Password → YNAB MCP deployment**. Enter them directly into the existing Auth0 Google connection and save. When browser automation is assisting, the owner handles new credential entry/submission directly. Never paste the secret into chat, Git, Jira or the MCP client's configuration. Verify the connection no longer reports shared development keys.
+7. Keep connection purpose **Authentication**, domain-level promotion off and only the basic/extended identity profile permissions selected. Inspect its **Applications** tab: connection enablement is distinct from an API permission grant. Do not grant the default/generated test apps `ynab:read`; enable the connection for the intended A6/A7 clients when created.
+8. Use **Try Connection** to begin a test login, then let the owner choose their Google account and review the exact consent prompt. If the test requires an intended client first, record that dependency and prepare A6 before finishing the identity check; do not enable unrelated API access to unblock it. Inspect the saved Auth0 user afterwards and privately record the exact subject and verification state. A connection test does not prove actual MCP authorization.
+9. Reuse the same project, OAuth client and connection on later machines. Keep A5 incomplete until the custom credentials and resulting owner identity are verified; keep P3-auth/P5 incomplete until real Codex and ChatGPT fixture tests pass.
 
 ## A6 — Register Codex as a public native client
 

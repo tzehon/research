@@ -2,7 +2,9 @@
 
 This is a runbook for the service you will build in Chapter 03. Nothing in this chapter means a Railway project, repository, domain, token, or deployment has already been created. The proposed repository is `tzehon/ynab-mcp`; substitute the actual repository recorded in `PROGRESS.md` if you choose a different name. Documentation checked on **6 November 2026**.
 
-The first deployment serves synthetic fixtures. Add your real YNAB credential only after the public endpoint has passed the authentication checks in Chapter 03a **and both actual clients have passed Chapter 05's fixture tests**. Use one Railway project, one environment, one service, and one replica for the first release.
+The first deployment serves synthetic fixtures. Enable budget reads only after the public endpoint rejects unauthorized access and both actual clients pass fixture tests. Integrated sign-in may need a real owner OAuth grant and bounded identity lookup before those tests; specify that control path separately. Begin with one application service/replica; the revised plan must also choose its durable authorization storage.
+
+**Authentication revision, 8 November 2026:** [integrated YNAB OAuth](03b-ynab-oauth.md) replaces the PAT route. Complete its architecture/Jira gates before configuring an issuer or live credentials. Auth0-specific instructions below remain conditional on the chosen broker; do not resume paused Google/Auth0 setup automatically.
 
 ## Before starting
 
@@ -63,7 +65,7 @@ Configure `/healthz` as a deployment readiness check. It should validate local i
 
 1. Open **Service → Settings → Networking → Public Networking → Generate Domain**. Save the generated hostname. Railway provides HTTPS certificates for its public domains. [Public networking](https://docs.railway.com/networking/public-networking)
 2. Define the exact MCP URL as `https://<your-generated-host>/mcp`. Keep the `/mcp` path and omit a trailing slash unless Chapter 03 deliberately uses one everywhere.
-3. Complete the Auth0 API/audience and client setup from Chapter 03a using that URL. This is the authorization for clients accessing **your MCP service**; the YNAB PAT is a separate server-to-YNAB credential.
+3. Complete the approved issuer/resource/client setup from Chapter 03b using that URL. The earlier Chapter 03a Auth0 setup applies only if retained by that design. The YNAB OAuth grant is separate from the MCP credential.
 4. In the Railway service's **Variables** tab, enter the following configuration:
 
 | Variable | First deployment | Live deployment |
@@ -74,12 +76,12 @@ Configure `/healthz` as a deployment readiness check. It should validate local i
 | `AUTH_AUDIENCE` | Exact `MCP_PUBLIC_URL` | Same value |
 | `AUTH_ALLOWED_SUBJECT` | Your exact permitted issuer subject | Same value |
 | `YNAB_ALLOWED_BUDGET_IDS` | Fixture IDs in the documented application format | Explicit allowed YNAB plan IDs |
-| `YNAB_ACCESS_TOKEN` | **Absent** | Your secret PAT |
+| YNAB OAuth configuration and durable token store | No budget access; exact setup follows the approved integration plan | Approved client credentials, encrypted persisted grant and refresh lifecycle; variable names/storage contract to be specified |
 | `PORT` | Use Railway's value, or the explicit matching port chosen above | Same policy |
 
-`AUTH_ISSUER`, audience, and URLs are configuration; the YNAB token is a credential. Do not put the PAT in a committed `.env`, Jira comment, PR, chat, terminal command, or screenshot. Add it directly through Railway when RD-07 instructs you to do so. Railway variables are available during builds and runtime; avoid build scripts that print their environment. [Using variables](https://docs.railway.com/variables)
+`AUTH_ISSUER`, audience, and URLs are configuration; the YNAB token is a credential. Do not put OAuth credentials/tokens in a committed `.env`, Jira comment, PR, chat, terminal command, or screenshot. Install confidential application secrets through the approved secret mechanism; rotating user tokens belong in the durable token store, not manually maintained Railway variables. Railway variables are available during builds and runtime; avoid build scripts that print their environment. [Using variables](https://docs.railway.com/variables)
 
-If your UI will not generate a domain before a deployment exists, stop at this checkpoint and use the bootstrap procedure agreed in Chapter 03a: fixture data only, no YNAB PAT, and fail-closed authentication. Do not temporarily expose an unauthenticated real-data server to obtain the domain.
+If your UI will not generate a domain before a deployment exists, stop at this checkpoint and use the bootstrap procedure agreed in Chapter 03a: fixture data only, no YNAB budget access, and fail-closed authentication. Do not temporarily expose an unauthenticated real-data server to obtain the domain.
 
 **Checkpoint:** record the public URL and the names of configured variables. Record the actual allowed subject and plan IDs only in the private configuration record; do not copy a token value into `PROGRESS.md`.
 
@@ -111,7 +113,7 @@ Run the acceptance checks from Chapter 03a against the **deployed** URL, not jus
 | Logs after the tests | No credentials, authorization headers, payee names, memos, or transaction bodies. |
 | Restart, then reconnect | A new authenticated request succeeds; no required session state was lost. |
 
-The restart check demonstrates the intended design: Auth0 owns authorization state; this MCP process validates tokens and may keep only disposable caches. Do not store refresh tokens, authorization grants, or the only copy of security state on the service's filesystem. Railway deployment storage is ephemeral; persistent state requires an explicit storage design. This read-only first release needs no volume if it meets that contract. [Deployment storage](https://docs.railway.com/deployments/reference)
+The restart check must cover the revised design: the authorization component owns durable grant/consent state, while request caches may be disposable. Do not store the only copy of refresh tokens or security state on an ephemeral filesystem. Select and test durable protected storage in the OAuth implementation plan before live setup. [Deployment storage](https://docs.railway.com/deployments/reference)
 
 **Checkpoint:** record each result. If any authorization-negative test unexpectedly succeeds, keep `DATA_MODE=fixtures` and open a fix ticket. RD-07 remains incomplete.
 
@@ -119,15 +121,12 @@ The restart check demonstrates the intended design: Auth0 owns authorization sta
 
 Only proceed after RD-06 passes, **both Codex and ChatGPT pass the fixture acceptance matrix in [Chapter 05](05-client-connections.md)**, and you have reviewed the planned live-data change. Go to Chapter 05 now if either client has not yet passed, then return here.
 
-1. In the YNAB web app, open **Account Settings → Developer Settings → Personal Access Tokens → New Token**. Store the generated token in your password manager; YNAB does not show it again. Its documentation says PATs do not expire automatically but can be revoked. [YNAB authentication](https://api.ynab.com/#personal-access-tokens)
-2. Resolve the specific plan IDs privately using the controlled bootstrap procedure in Chapter 03. Set `YNAB_ALLOWED_BUDGET_IDS` to that explicit set; do not use `last-used` or an unrestricted wildcard as the personal data boundary.
-3. Add `YNAB_ACCESS_TOKEN` in Railway's service variables. Consider sealing the variable after storing a recoverable copy in your password manager. Sealed values cannot subsequently be displayed through the UI/API and are not copied to PR environments; sealing does not prevent the running application from accessing the secret. [Sealed variables](https://docs.railway.com/variables#sealed-variables)
-4. Set `DATA_MODE=live`, review the staged variable changes, and deploy.
-5. Re-run the no-token and wrong-subject checks. Then connect as yourself and make one small, read-only request against an allowed plan. Verify a known total privately in YNAB. Record pass/fail and the tool name, not the financial values.
+1. Complete the approved [integrated OAuth implementation and provider registration](03b-ynab-oauth.md). Use **Connect YNAB** and let the owner approve `read-only` access in YNAB's own UI. No PAT is generated.
+2. Verify durable encrypted storage, owner binding, refresh and disconnect behavior. Privately select explicit permitted plan IDs through the approved bootstrap UI; an empty allowlist denies budget tools.
+3. Review the approved live configuration and deploy. Preserve GET-only adapter routing, response/log redaction and MCP owner authorization.
+4. Re-run negative authorization checks and one narrow read from each client; compare privately with YNAB. Record the deployment SHA, redacted evidence and storage/configuration revision, never tokens or financial values.
 
-This guide's upstream read-only boundary is enforced by server code: fixed YNAB host, GET-only endpoint allowlist, and permitted plan IDs. Do not describe a PAT as read-only scoped. YNAB separately documents a `read-only` scope for its OAuth application flow. [YNAB OAuth scope](https://api.ynab.com/#oauth-scope)
-
-**Checkpoint:** record the live deployment ID/SHA, credential record name and creation date, allowed-plan configuration revision, and successful smoke-test result. Complete the narrow live read checks in both clients from Chapter 05; their fixture connection setup must already be complete.
+Keep RD-07 incomplete until the OAuth lifecycle and both clients' live checks pass. Provider `read-only` scope complements the server's GET-only routes and plan allowlist.
 
 ## RD-08 — Practice recovery and save a handoff
 

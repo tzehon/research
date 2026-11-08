@@ -26,9 +26,9 @@ Copy this file into the new application's root and replace placeholders after th
 
 ## Data and authentication
 
-- Use only allowlisted GET operations against the fixed YNAB API origin in the first release.
+- Budget tools use only allowlisted GET operations against the fixed YNAB API origin. OAuth authorization-code/refresh exchanges use a separately approved control path and fixed token endpoint; never expose arbitrary upstream requests as tools.
 - Validate MCP access-token signature, issuer, audience, expiry, required scope and owner subject before upstream access.
-- MCP access tokens and the YNAB PAT are separate credentials; never pass one through as the other.
+- MCP access tokens and upstream YNAB OAuth tokens are separate credentials; never pass one through as the other.
 - No secrets, real transaction fixtures, raw budget exports, payees or balances in Git, Jira, PR comments or CI logs.
 - Empty/missing live authorization configuration or plan allowlist must fail closed.
 - Mark read tools accurately and enforce their behavior in code.
