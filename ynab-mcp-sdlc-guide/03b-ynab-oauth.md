@@ -1,6 +1,6 @@
 # Integrated YNAB sign-in — architecture and delivery plan
 
-**Components selected and synthetically validated on 8 November 2026; implementation and live qualification pending.** This replaces the earlier personal access token (PAT) route and pauses the separate Google/Auth0 login setup. Existing delivered Jira approvals cover local mocked behavior; they do not approve this new implementation. Follow the normal intent → spec/AC → plan → implementation → reviewed PR → owner-authorized rebase merge process before deployment.
+**Local mocked integration delivered on 8 November 2026; hosted and live qualification pending.** This replaces the earlier personal access token (PAT) route and pauses the separate Google/Auth0 login setup. Delivered Jira approvals cover local mocked behavior. Hosted implementation, provider setup and deployment require their own staged approval. Follow the normal intent → spec/AC → plan → implementation → reviewed PR → owner-authorized rebase merge process before deployment.
 
 ## Intended experience
 
@@ -15,7 +15,7 @@ There are still two authorization boundaries, but one guided connection experien
 
 The [MCP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization) permits a colocated or separate authorization server. Its [proxy security guidance](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices) requires audience separation and per-client consent. YNAB's OAuth API is an upstream grant provider; its documented flow alone is not proof that it can directly serve all MCP authorization/discovery requirements.
 
-**Selection recorded:** [the component evaluation](authorization-component-evaluation.md) selects oidc-provider 9.13.3 plus oauth4webapi 3.8.8 after comparing Auth0 and FastMCP. All 14 synthetic probe checks passed. The local mocked-provider intent, spec-r1/ac-r1 and plan-r1 are owner-approved. [PR #5](https://github.com/tzehon/ynab-mcp/pull/5) now implements consent and encrypted durable storage with 183 passing tests; final-head code/security reviews are complete, with all findings fixed and resolved. Separate merge authorization and delivered checks remain pending. Real clients, live YNAB and hosted operation remain unverified. O0 component research is complete; this does not complete hosted authentication.
+**Selection recorded:** [the component evaluation](authorization-component-evaluation.md) selects oidc-provider 9.13.3 plus oauth4webapi 3.8.8 after comparing Auth0 and FastMCP. All 14 synthetic probe checks passed. The local mocked-provider intent, spec-r1/ac-r1 and plan-r1 are owner-approved. [PR #5](https://github.com/tzehon/ynab-mcp/pull/5) now implements consent and encrypted durable storage with 183 passing tests; final-head code/security reviews are complete, with all findings fixed and resolved. Owner-authorized rebase merge delivered 3435818, with all 11 ACs, main CI, Jira navigation, cleanup and independent Jira closure checks passed. Real clients, live YNAB and hosted operation remain unverified. O0 component research is complete; this does not complete hosted authentication.
 
 When revisiting the decision, compare a maintained OAuth authorization-server/bridge component with an Auth0-brokered YNAB connection. For either candidate, prove support for YNAB code exchange plus PKCE, stable account identification, protected access/refresh-token custody, MCP discovery/resource handling, intended Codex/ChatGPT registration and consent, and the deployment/cost model. Do not assume a generic Auth0 social connection also provides the token lifecycle needed by the adapter. Do not hand-roll an authorization server merely to skip setup.
 
@@ -45,6 +45,8 @@ Create an application with clear project identity and the exact approved HTTPS r
 YNAB starts new OAuth applications in Restricted Mode; inspect the actual account's limit and approval requirements before extending beyond this owner-only project. No public multi-user launch is part of this change.
 
 ## O3 — Implement and validate with mocks
+
+The local-only slice is delivered through PR #5. A separate hosted slice must preserve these protections while explicitly specifying and testing every new runtime and I/O permission; changing the bind address alone is insufficient.
 
 Through a new application PR, implement the approved UI/session, start/callback routes, token exchange, secure store, refresh, disconnect and bounded upstream reads. Reuse reviewed adapter constraints and secret-safe logging. Redact authorization codes, tokens, cookies, query strings and financial payloads from logs/errors; credentials never enter MCP arguments/results.
 
