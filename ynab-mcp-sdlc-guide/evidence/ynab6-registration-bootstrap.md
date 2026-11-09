@@ -375,9 +375,11 @@ Vault-save procedure, checked against [1Password's file instructions](https://su
    completion, not secret values. Preserve local originals until vault custody
    is confirmed; actual restore/byte comparison can be performed separately.
 
-Current state: generated and validated locally; vault save and independent
-restore/read-back still pending. Attaching files preserves the original bytes
-and avoids copying keys into chat or public progress notes.
+Current state: generated and validated locally; owner confirmed both files saved
+in 1Password on 9 November. Independent restore/byte comparison remains unverified.
+Protected local originals retained; no runtime injection. Attaching files preserves
+the original bytes and avoids copying keys into chat or public progress notes.
+See the subsequent [deployment-readiness record](ynab6-deployment-readiness.md).
 
 ## Primary references checked
 
