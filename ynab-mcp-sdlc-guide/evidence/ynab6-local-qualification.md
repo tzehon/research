@@ -69,7 +69,7 @@ Initial native code review identified opaque-Origin enrollment and pending
 candidate restart defects. Both were fixed in `e6c27e7` with regression tests and
 resolved review threads. A separate rotation test found/fixed the provider's
 private-only signing-key requirement; retiring public keys remain verification-only.
-Final-head native code/security review status is tracked in PR #6 and PROGRESS.md.
+Native code and security reviews completed for this exact head with no new findings; both earlier review threads are resolved. Required CI passes. PR #6 and PROGRESS.md retain the delivery/release gates.
 
 Manual Chrome inspection could not attach to the local self-signed fixture page.
 The automated verified-TLS and Chromium navigation-header checks are the actual
