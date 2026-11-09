@@ -25,7 +25,7 @@ Pause A5 Google credentials and A6/A7 Auth0 client creation until this compariso
 
 ## O1 — Specify and approve the new slice
 
-The hosted authorization intent, spec-r1/ac-r1 and plan-r1 are owner-approved. Local implementation is in progress in [draft PR #6](https://github.com/tzehon/ynab-mcp/pull/6), with 196 passing tests at the initial checkpoint. All fourteen ACs remain pending; hosted production startup is not enabled yet. Continue using the approved Jira plan and PROGRESS.md. Provider setup, credentials, spending, merge and deployment retain separate decisions; tools remain fixtures.
+The hosted authorization intent, spec-r1/ac-r1 and plan-r1 are owner-approved. Local implementation is in progress in [draft PR #6](https://github.com/tzehon/ynab-mcp/pull/6), with 196 passing tests at published checkpoint 7e07db3. Newer uncommitted local integration passes 207 tests and connects hosted startup; an initial container check passes using OrbStack. All fourteen ACs remain pending while implementation, publication and full qualification continue. Continue using the approved Jira plan and PROGRESS.md. Provider setup, credentials, spending, merge and deployment retain separate decisions; tools remain fixtures.
 
 Search Jira for an existing matching issue before creating one. Draft the owner-only OAuth intent, then separately obtain spec/AC and implementation-plan approval. Resolve these design choices in Jira:
 
