@@ -1,0 +1,16 @@
+ynab-mcp-sdlc-guide/public-service/PRIVACY.md
+  h_60534644ebf874 46-51
+ynab-mcp-sdlc-guide/public-service/README.md
+  h_60534644ebf874 25-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a42ce31b7bdb35db56abef2d5de7fb4b1d450c4d",
+  "prompts": {},
+  "humans": {
+    "h_60534644ebf874": {
+      "author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
