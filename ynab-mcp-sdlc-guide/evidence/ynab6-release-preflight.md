@@ -4,7 +4,8 @@ Read-only preflight after [PR #6](https://github.com/tzehon/ynab-mcp/pull/6)
 delivered `d00de747489c98b362d9ec78f035bc42ff4930bc`. This is an evidence
 index, not the specification or permission to deploy. Jira holds the proposed
 `release-amendment-r1`, its exact scope/acceptance/plan changes and the owner
-decision. The original approved fields were preserved. AC-12–AC-14 remain pending.
+decision. The owner subsequently approved the amendment; local corrections are
+published in [PR #7](https://github.com/tzehon/ynab-mcp/pull/7). The original approved fields were preserved. AC-12–AC-14 remain pending.
 
 ## Findings and limits
 
@@ -34,9 +35,8 @@ The owner selected **keep Trial and propose a 2-vCPU ceiling with credit-only
 stop controls**. That selected the proposal; it did not authorize credit
 consumption or deployment. The Jira amendment also proposes compliant public
 branding, a static landing/privacy page, accurate deletion/retention instructions,
-and corresponding tests and operator documentation. Its local implementation
-still needs owner approval, then an issue-keyed PR, current-head CI/review and a
-separate rebase-merge decision.
+and corresponding tests and operator documentation. Local implementation was subsequently approved and published in PR #7;
+current-head CI/review and a separate rebase-merge decision remain required.
 
 The proposed cost procedure uses attended windows, frequent usage observations,
 credit/time stop thresholds and no paid fallback. Usage reporting can lag;
