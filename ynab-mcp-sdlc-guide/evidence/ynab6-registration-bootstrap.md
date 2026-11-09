@@ -309,6 +309,19 @@ saved configuration is unchanged. No authorization grant, account-identity API
 call, budget read or deployment occurred. Hosted-page attribution correction,
 private release record/keys, release decision and hosted AC-12–AC-14 remain open.
 
+## Follow-up during hosted-footer review — 9 November 2026
+
+The previously retained, unsaved ChatGPT setup tab is no longer available. The
+earlier form observations above are historical evidence, not a usable current
+callback registration. Create a fresh final-origin setup form during release
+preparation, read its exact callback, and update the private release record and
+server allowlist before deployment. Do not reuse the earlier transient callback
+or infer persistence from the earlier handoff mark. No plugin was created here.
+
+The hosted footer correction is published in [PR #8](https://github.com/tzehon/ynab-mcp/pull/8).
+See the [qualification record](ynab6-hosted-attribution-qualification.md) for
+tested/reviewed head and remaining delivery gates.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
