@@ -42,7 +42,7 @@ Search Jira for an existing matching issue before creating one. Draft the owner-
 
 Do this only after the exact callback and deployment plan are accepted. First inspect **YNAB → Account Settings → Developer Settings → OAuth Applications** for an existing project registration; reuse it across machines.
 
-Create an application with clear project identity and the exact approved HTTPS redirect URI. Review the displayed API terms/application requirements before accepting them. Keep the client ID, secret and callback in the private register; install the secret only through the approved server/broker secret mechanism. This registration is distinct from any Google OAuth client and the Codex/ChatGPT clients. Do not add YNAB secrets to the Google connection.
+Before registration, verify [YNAB’s current application requirements](https://api.ynab.com/#oauth-requirements): use compliant application/domain naming and publish an accurate, accessible privacy policy. The 9 November [release preflight](evidence/ynab6-release-preflight.md) found both prerequisites unfinished; the proposed correction is awaiting Jira approval. Create an application with clear project identity and the exact approved HTTPS redirect URI. Review the displayed API terms/application requirements before accepting them. Keep the client ID, secret and callback in the private register; install the secret only through the approved server/broker secret mechanism. This registration is distinct from any Google OAuth client and the Codex/ChatGPT clients. Do not add YNAB secrets to the Google connection.
 
 YNAB starts new OAuth applications in Restricted Mode; inspect the actual account's limit and approval requirements before extending beyond this owner-only project. No public multi-user launch is part of this change.
 
@@ -58,7 +58,9 @@ Acceptance must cover missing/wrong owner, denied consent, expired/replayed/mism
 
 Complete protected hosting and the fixture matrix in both Codex and ChatGPT before live tool reads. With integrated sign-in, the owner may need a real YNAB authorization grant to establish the initial MCP connection while tools still use fixtures. Make that ordering explicit in Jira; authorize the bounded account-identity lookup separately from budget reads. Obtain the normal deployment/provider-consent decisions. Deploy approved OAuth routes and durable storage with owner enrollment closed to strangers. Keep fixture tools isolated from YNAB budget data until live enablement.
 
-Let the owner perform the real **Connect YNAB** sign-in/consent. Verify callback completion and encrypted persisted grant without revealing tokens. Privately choose the allowlisted plan IDs using the approved setup UI. Switch to live mode only with valid owner authorization, grant and a nonempty allowlist. Run a narrow read from each client and privately compare with YNAB; record pass/fail only.
+For the current hosted authorization slice, let the owner perform the separately approved real **Connect YNAB** sign-in/consent. Verify callback completion and encrypted persisted grant without revealing tokens, then qualify both clients using only built-in fixtures. Do not select real plan IDs or switch tools to live data in this slice.
+
+Live plan selection and budget reads require a later separately specified, approved and reviewed implementation. Only after that work is delivered and enabled may its approved setup select a nonempty allowlist, perform narrow reads from each client and compare results privately with YNAB.
 
 ## O5 — Prove refresh, disconnect and recovery
 
