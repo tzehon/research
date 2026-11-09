@@ -58,12 +58,35 @@ The final PR description update triggered
 Both required jobs completed successfully on the exact reviewed head. The
 earlier superseded edited-event run was cancelled; no code changes were needed.
 
-## Remaining gates
+## Authorized delivery
 
-AC-10 local amendment evidence and the final metadata-event check are complete. The correction's AC-11 requires a separate owner rebase-merge decision,
-delivered patch/tree equivalence, main CI, Jira navigation and branch cleanup.
-Preserve the unmerged branch until then. Original PR #6 delivery remains valid
-historical evidence.
+Owner authorized rebase merge on 9 November. PR #7 merged at 11:27:30
+Asia/Singapore with an expected-head lock. `git range-diff` reports both pairs
+equal, and the final reviewed/delivered tree comparison is empty.
+
+| Reviewed commit | Delivered commit |
+| --- | --- |
+| ce40c31a1ea3d87a08c9eecc0f52c97f2c18066c | 6ffd3b9410ab276236cfba1fb337fff47a511492 |
+| 4c2e9547a909e84fa916761504292e7e852e0531 | 86eae2bb74db70a39bc745227fa9c092b894d210 |
+
+[Delivered-main CI](https://github.com/tzehon/ynab-mcp/actions/runs/42556509315)
+passed. Native Jira Development lists the merged PR and both delivered commits.
+Both commit pages show associated PR #7; each PR-to-Jira return path was followed
+to the intended issue. Local main is synchronized and clean; remote/local feature
+branches are removed.
+
+The exact reviewed remote head was temporarily restored for the documented
+post-rebase metadata-check history requirement. The final body-edit
+[run 42556908858](https://github.com/tzehon/ynab-mcp/actions/runs/42556908858)
+passed both required jobs, then that temporary reference was deleted again.
+No code or workflow change was needed. AC-11 is complete for this correction.
+Original PR #6 delivery evidence remains historical evidence.
+
+Jira is Ready to release. Independent targeted JQL verified empty Resolution and
+resolved date; the complete project mismatch audit returned no issues. Approved
+fields remain unchanged. The issue is not Done.
+
+## Remaining gates
 
 AC-12–AC-14 remain pending: approved provider/domain/credential/agreement/cost
 and deployment actions; actual policy publication and registration ordering;

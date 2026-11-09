@@ -5,7 +5,7 @@ delivered `d00de747489c98b362d9ec78f035bc42ff4930bc`. This is an evidence
 index, not the specification or permission to deploy. Jira holds the proposed
 `release-amendment-r1`, its exact scope/acceptance/plan changes and the owner
 decision. The owner subsequently approved the amendment; local corrections are
-published in [PR #7](https://github.com/tzehon/ynab-mcp/pull/7). The original approved fields were preserved. AC-12–AC-14 remain pending.
+delivered through [PR #7](https://github.com/tzehon/ynab-mcp/pull/7) at 86eae2b; see the [delivery report](ynab6-release-amendment-qualification.md). The original approved fields were preserved. AC-12–AC-14 remain pending.
 
 ## Findings and limits
 
@@ -35,8 +35,7 @@ The owner selected **keep Trial and propose a 2-vCPU ceiling with credit-only
 stop controls**. That selected the proposal; it did not authorize credit
 consumption or deployment. The Jira amendment also proposes compliant public
 branding, a static landing/privacy page, accurate deletion/retention instructions,
-and corresponding tests and operator documentation. Local implementation was subsequently approved and published in PR #7;
-current-head CI/review and a separate rebase-merge decision remain required.
+and corresponding tests and operator documentation. Local implementation was subsequently approved, reviewed and owner-authorized for rebase delivery through PR #7. Hosting and real-client evidence remain pending.
 
 The proposed cost procedure uses attended windows, frequent usage observations,
 credit/time stop thresholds and no paid fallback. Usage reporting can lag;
@@ -54,9 +53,7 @@ operations require later approval, and live budget reads require separate work.
 1. Fast-forward the research checkout and read PROGRESS.md. Read the Jira
    amendment and the owner's personal decision; do not infer approval from a
    draft comment or this report. Recheck approved-field consistency.
-2. If the amendment is approved, implement only its local correction scope on
-   an application feature branch. Follow the application's current AGENTS.md,
-   required checks, review and separate merge process.
+2. Verify delivered PR #7 and read the [registration/bootstrap evidence](ynab6-registration-bootstrap.md). Any further application correction follows the existing Jira revision, branch, review and separate merge process.
 3. Before provisioning, complete the existing 1Password release record with
    the actual compliant origin, approved image/SHA, region/volume/port/health
    settings, static clients/callbacks, secret custody, verified trial expiry,
