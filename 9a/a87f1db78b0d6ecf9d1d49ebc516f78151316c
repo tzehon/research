@@ -1,0 +1,31 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_c9e20447e31bc5 3,22,253-257,270,272-276
+ynab-mcp-sdlc-guide/evidence/ynab6-local-qualification.md
+  s_eb80e8fdbdac14::t_8016bda8b50604 1-81
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_1d643f41a6b8a6::t_c9e20447e31bc5 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9aa87f1db78b0d6ecf9d1d49ebc516f78151316c",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    },
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
