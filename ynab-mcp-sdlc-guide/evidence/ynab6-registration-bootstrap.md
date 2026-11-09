@@ -349,6 +349,36 @@ values. After approval, owner saves generated material in the existing 1Password
 item; transfer/injection, persistent volume, deployment/spending and live consent
 remain separate decisions. No actual key or web secret generated yet.
 
+## Approved key generation and vault-save handoff — 9 November 2026
+
+The owner separately approved generating the server key bundle and ChatGPT client
+secret into protected local files, then saving them in 1Password. Used the
+reviewed `scripts/prepare-hosted-keys.mjs` from delivered `4167315` to create
+`OAUTH_KEY_BUNDLE.json`, and generated an independent 32-byte random secret as
+64 hex characters in `OAUTH_WEB_SECRET.txt`. No existing files were overwritten.
+The task-specific directory and parent are owner-only (0700); both regular files
+are owner-owned 0600 with no links. Exact location is in the private chat/Jira
+handoff, outside both repositories. No values were printed, committed or injected.
+
+Validation checks JSON structure, distinct independent symmetric values, web
+secret format, RSA private fields and an actual private-key import/sign/verify
+round trip. Existing YNAB credentials were not read or changed. Short-lived
+enrollment capability/expiry have not been generated. No deployment/live grant.
+
+Vault-save procedure, checked against [1Password's file instructions](https://support.1password.com/files/):
+
+1. In the desktop app, open the existing private deployment item and select Edit.
+2. Select Add More → Attach a File. In the file picker use Command-Shift-G to
+   open the private directory supplied in chat, then choose OAUTH_KEY_BUNDLE.json.
+3. Attach OAUTH_WEB_SECRET.txt the same way, then Save.
+4. Reopen the item and confirm both attachment filenames appear. Report only
+   completion, not secret values. Preserve local originals until vault custody
+   is confirmed; actual restore/byte comparison can be performed separately.
+
+Current state: generated and validated locally; vault save and independent
+restore/read-back still pending. Attaching files preserves the original bytes
+and avoids copying keys into chat or public progress notes.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
