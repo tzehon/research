@@ -217,6 +217,70 @@ records and the concrete provider registration decision in steps 2–3. No new
 credentials, agreement acceptance, spending, real client grant or budget access
 was performed during the domain replacement.
 
+## Final-origin client and registration preparation
+
+The held ChatGPT form now uses the saved final origin and displays an exact new
+callback. Record that value in the private release record; it supersedes the
+cancelled earlier form. Static web/native client IDs have been selected and are
+distinct. Exact IDs and callbacks remain in private Jira evidence.
+
+| Client setting | Prepared and observed |
+| --- | --- |
+| ChatGPT registration | User-Defined OAuth Client; client ID entered, secret empty |
+| ChatGPT authentication | `client_secret_post` selected; S256 checked |
+| ChatGPT endpoints | `H/auth`, `H/token`, authorization-server base `H`, resource `H/mcp` |
+| ChatGPT scopes | `ynab:read` and `offline_access` in both base and default scope fields |
+| ChatGPT optional discovery | Registration URL and OIDC fields empty; DCR/CIMD unavailable, OIDC disabled |
+| ChatGPT save state | Warning unchecked, plugin not created; form retained across provisioning |
+| Codex preparation | Command-only configuration parses final Streamable HTTP URL; saved callback target `http://127.0.0.1/callback` and separate public client ID prepared |
+| Codex request evidence | CLI 0.163.0 local metadata probe with the selected native ID prints code/S256, both scopes, one local resource and `http://127.0.0.1:<active-port>/callback`; no callback/token exchange |
+
+The Codex configuration-inspection output does not expose OAuth fields, so it
+only verifies transport parsing. The separate local request probe verifies the
+selected ID and saved-callback behavior. Its observed port can seed the server's
+native callback record because the native profile allows loopback port variation;
+it is **not** a production-origin request observation. No saved Codex configuration
+was changed. Recheck actual hosted request, issuer/resource and callback before
+qualifying either client. Do not add an explicit resource override that duplicates
+the discovered resource. Re-read the held ChatGPT callback after any reload,
+creation or discovery change.
+
+The YNAB New Application form is filled but unsaved:
+
+- Name: **MCP Tools for YNAB**.
+- Description: personal, owner-only Codex/ChatGPT service, read-only authorization,
+  pre-release fixture tools, no enabled live budget access, independent of YNAB.
+- Website and privacy URL: the published GitHub pages linked above.
+- Redirect URI: only `H/connect/ynab/callback`; removed the form's default local/OOB examples.
+- Default plan selection: off. API terms acknowledgment: unchecked.
+- Save Application: not clicked; no provider client credentials generated.
+
+The current form has no scope selector: `read-only` belongs to the later
+upstream authorization request. Registration does not grant account/budget access.
+The concrete approval must explicitly include these initial GitHub URLs and the
+API Terms of Service, whose link is shown beside the acknowledgment. Provider
+acceptance of the URLs remains untested until an approved submission.
+
+Re-reading the API terms found missing prescribed affiliation/trademark footer
+wording on the registration pages. Research commit `a42ce31` adds it to both
+public pages without changing data practices. Anonymous raw-file HTTP 200 and
+exact content/footer checks pass; rendered anonymous checks returned gateway 504
+on the initial attempt and focused retry. Both rendered pages loaded normally
+in the signed-in browser and showed the footer. Do not misreport those browser
+checks as a fresh anonymous rendered-page success.
+
+**Before deployment:** the delivered hosted-page source also lacks that prescribed
+footer. Apply the corresponding static-copy correction through an issue-keyed
+application PR and the usual final-head review/owner merge gate before using the
+hosted pages or switching registration URLs. This discovered copy gap does not
+change the approved architecture or data handling; no application code was changed
+in this preparation step.
+
+The project status/resolution mismatch audit is complete and clean. Provider
+registration, credential handling, ChatGPT creation, hosted deployment and actual
+client qualification remain pending. Private 1Password record save/read-back is
+still unverified. Both forms are retained for continuation.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
