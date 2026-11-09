@@ -292,12 +292,12 @@ website/privacy URLs and sole redirect; default plan selection remains off and
 the terms acknowledgment is saved. This proves registration accepted those field
 values, not a separate YNAB compliance review or functioning OAuth connection.
 
-The credential detail tab is retained for the owner to copy the provider client
-ID and secret directly into the existing **YNAB MCP deployment** 1Password item,
-under `YNAB_CLIENT_ID` and `YNAB_CLIENT_SECRET`. Secret values were not printed in
-chat or committed. Private storage completion remains pending until the owner
-confirms it; no claim of independent 1Password read-back is made. The saved-field
-proof screenshot uses the non-secret Edit form.
+The owner confirmed both provider credentials saved directly into the existing
+**YNAB MCP deployment** 1Password item under `YNAB_CLIENT_ID` and
+`YNAB_CLIENT_SECRET`. This is owner-confirmed storage, not independent inspection
+of the private item. Secret values were not printed in chat or committed. The
+credential-detail tab was closed after confirmation; the prepared ChatGPT form
+remains held. The saved-field proof screenshot uses the non-secret Edit form.
 
 Do not click the provider's New Authorization link: the observed generated link
 has an empty scope and does not run the service's capability-protected enrollment
