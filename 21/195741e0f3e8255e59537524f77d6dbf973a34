@@ -1,0 +1,25 @@
+ynab-mcp-sdlc-guide/evidence/ynab6-release-amendment-qualification.md
+  s_eb80e8fdbdac14::t_f77550efd50f48 58-59,63
+  s_eb80e8fdbdac14::t_020cdb5725ac18 1-56,60-62,64-73
+  s_eb80e8fdbdac14::t_a72b8bdb2f79c9 57
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_f77550efd50f48 17,22,40,269-270,285-286,289-291,414-415
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_eb80e8fdbdac14::t_f77550efd50f48 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "21195741e0f3e8255e59537524f77d6dbf973a34",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
