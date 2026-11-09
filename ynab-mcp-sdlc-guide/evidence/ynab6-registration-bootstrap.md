@@ -178,6 +178,28 @@ client behavior remain explicit execution checks. No provider/domain mutation,
 real credential creation, agreement acceptance, spending, deployment or live YNAB
 API request occurred. No new private release record has been saved/read back.
 
+## Domain preparation checkpoint — 9 November, 16:01 Asia/Singapore
+
+Live Railway inspection confirmed no active deployment, service offline and no
+connected repository or image source. The existing reserved public domain remains
+saved. A neutral replacement was entered into its domain editor, with target port
+3000 unchanged. The asynchronous availability check returned **Available** and
+enabled Update. Update was not clicked; this is neither a reservation nor a saved
+domain change. The exact old/new addresses remain in private Jira evidence and
+the approval preview rather than this public guide.
+
+The owner-approved release amendment explicitly reserves provider/domain changes
+for separate approval. The next decision is therefore the prepared domain change
+only. On approval, recheck availability, save that exact replacement, independently
+read back the saved hostname and verify the service remains offline with its source
+disconnected. Do not trigger deployment or connect a source during this step.
+Railway displayed an external-network incident banner; availability validation
+completed, but future connectivity checks must use fresh observations.
+
+The complete Jira status/resolution mismatch audit returned no issues and a final
+page. The hosted Task remains Ready to release. No application code, real
+credentials, agreement, spending, deployment or live grant was changed.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
