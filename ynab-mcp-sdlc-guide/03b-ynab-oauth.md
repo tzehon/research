@@ -25,7 +25,7 @@ Pause A5 Google credentials and A6/A7 Auth0 client creation until this compariso
 
 ## O1 — Specify and approve the new slice
 
-The hosted authorization intent is owner-approved. Proposed spec-r1/ac-r1 with 14 criteria are saved in Jira for owner review; Plan remains empty. The proposal keeps tools on fixtures while preparing secure hosting and actual-client qualification. Read PROGRESS.md for the resume checkpoint; do not infer hosted approval from the completed local slice.
+The hosted authorization intent and spec-r1/ac-r1 with 14 criteria are owner-approved. Proposed plan-r1 is saved in Jira in Plan review with an independently verified full-field snapshot. It maps implementation, tests and PR delivery, followed by separately approved provider/deployment and actual-client qualification. Tools remain on fixtures. Owner plan approval is required before local implementation; read PROGRESS.md for the resume checkpoint. The completed local slice does not authorize hosting.
 
 Search Jira for an existing matching issue before creating one. Draft the owner-only OAuth intent, then separately obtain spec/AC and implementation-plan approval. Resolve these design choices in Jira:
 
