@@ -1,0 +1,27 @@
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_eb80e8fdbdac14::t_3f148b20a65137 45
+ynab-mcp-sdlc-guide/evidence/codex-callback-probe.py
+  s_eb80e8fdbdac14::t_729ae58f4f1804 22-23
+ynab-mcp-sdlc-guide/evidence/ynab6-release-preflight.md
+  s_eb80e8fdbdac14::t_3f148b20a65137 90-101
+ynab-mcp-sdlc-guide/evidence/ynab6-registration-bootstrap.md
+  s_eb80e8fdbdac14::t_3f148b20a65137 70-179
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_3f148b20a65137 273-274,289,294-295,422-423
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "640502965f6231424851cb948cb1e4f5d946ac14",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
