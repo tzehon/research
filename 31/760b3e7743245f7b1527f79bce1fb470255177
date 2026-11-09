@@ -1,0 +1,21 @@
+ynab-mcp-sdlc-guide/03b-ynab-oauth.md
+  s_eb80e8fdbdac14::t_e1447956aeb7d4 28
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_e1447956aeb7d4 3,251-253,267,270-273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "31760b3e7743245f7b1527f79bce1fb470255177",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
