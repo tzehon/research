@@ -1,0 +1,21 @@
+ynab-mcp-sdlc-guide/evidence/ynab6-deployment-readiness.md
+  s_1d643f41a6b8a6::t_d772cab87fada4 15,19,23,25-26,38-51
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_d772cab87fada4 277-279,293,298-299,450-451
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2b83ea39d020acbc7b5e3bb92b16d8d4d94ef886",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
