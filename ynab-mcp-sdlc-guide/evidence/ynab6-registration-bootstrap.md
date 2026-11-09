@@ -322,6 +322,33 @@ The hosted footer correction is published in [PR #8](https://github.com/tzehon/y
 See the [qualification record](ynab6-hosted-attribution-qualification.md) for
 tested/reviewed head and remaining delivery gates.
 
+## Fresh client form and credential preparation — after PR #8 delivery
+
+Reopened ChatGPT Plugins → Add → Add custom MCP server on 9 November 2026.
+Entered the approved final service URL/name and opened Advanced OAuth settings.
+The freshly displayed callback is identical to the earlier recorded value; this
+is a new observation, not an assumption of persistence. Selected the distinct
+web-client ID, `client_secret_post`, S256, `ynab:read` and `offline_access` in
+both default/base scopes, and the exact final-origin auth/token/base/resource
+settings. Discovery still fails while the service is offline. Secret remains
+empty, risk acknowledgment unchecked and plugin uncreated. Tab retained for
+continuation; re-read callback after reload/create/discovery.
+
+Next separate credential-preparation decision covers only:
+
+| Item | Preparation and custody |
+| --- | --- |
+| `OAUTH_KEY_BUNDLE` | Reviewed helper generates independent encryption, lookup, cookie and RSA signing material; new 0600 file in owner-only 0700 directory outside Git |
+| `OAUTH_WEB_SECRET` | Independent 32 random bytes encoded as 64 hex characters; separate new 0600 file in the same private directory |
+| Existing provider ID/secret | Already owner-confirmed in 1Password; do not read or regenerate during this step |
+| Enrollment capability and expiry | Defer until a separately approved attended deployment; the short validity window must not start now |
+
+Proposed private preparation directory is under the owner's local application
+data, outside both repositories. Do not overwrite an existing file or print
+values. After approval, owner saves generated material in the existing 1Password
+item; transfer/injection, persistent volume, deployment/spending and live consent
+remain separate decisions. No actual key or web secret generated yet.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)

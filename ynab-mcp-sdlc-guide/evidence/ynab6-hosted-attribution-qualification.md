@@ -69,3 +69,35 @@ The previous unsaved ChatGPT setup tab is unavailable. During later release
 preparation, obtain a fresh exact callback from a final-origin form and update
 the private record/allowlist before deployment. Earlier callback evidence must
 not be treated as a current saved client.
+
+## Owner-authorized delivery — 9 November 2026
+
+The owner explicitly approved rebase merge, delivered Jira verification and
+branch cleanup in chat. Rechecked personal approval authors/revisions, all four
+live fields against the approved snapshot, final-head native reviews, empty
+review threads and green final pre-merge CI before merging.
+
+- Delivered commit: `4167315808f77daa96b0b4bfc48f8484230dec10`.
+- One rebased commit; patch and final tree exactly match reviewed `4ef24dc`.
+- [Delivered-main CI](https://github.com/tzehon/ynab-mcp/actions/runs/42594130048)
+  passes 223 tests and container checks.
+- Native Jira Development lists merged PR #8 and delivered `4167315`. Browser
+  navigation commit → associated PR #8 → Jira succeeds, and Jira's commit link
+  opens the delivered commit. The commit title itself remains plain text.
+- Remote branch auto-deleted; local branch removed after equivalence verification.
+  Local main is synchronized and clean. Ordinary local deletion refused because
+  rebase changes ancestry; explicit deletion followed verified patch/tree equality.
+- Jira independently reads Ready to release, with empty resolution/resolved date
+  and a clean complete project audit. Approved fields remain unchanged. AC-11
+  delivery now passes; hosted AC-12–AC-14 remain pending.
+
+Updating the merged PR description triggered [post-merge CI](https://github.com/tzehon/ynab-mcp/actions/runs/42594385375).
+Its metadata job failed because the checkout lacks the original unrebased commit
+after branch deletion: `Git range unavailable`. Delivered-main CI and pre-merge
+CI remain green. The same updated PR event validates locally against retained
+full history: AC-1–AC-11 passed, AC-12–AC-14 pending. No validator was weakened.
+Automatic approval review rejected a proposed temporary remote-branch recreation
+because cleanup was explicitly requested; no branch was recreated. Future work
+should record final delivery evidence in comments or separately address closed-PR
+checkout handling through a reviewed change. This remains a CI workflow limitation,
+not a passed post-merge cloud metadata check.
