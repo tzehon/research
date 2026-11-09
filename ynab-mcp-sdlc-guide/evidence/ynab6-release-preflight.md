@@ -87,3 +87,15 @@ operations require later approval, and live budget reads require separate work.
 
 Documentation and account UI were inspected on the date above. Provider limits,
 UI controls, credit availability and client behavior may change.
+
+## Subsequent publication and discovery resolution
+
+After PR #7 delivery, the reviewed policy and service information were published
+in the research repository and independently fetched without authentication.
+ChatGPT's advanced static-client fields become available after entering a URL,
+even if discovery fails; a transient callback and selectable confidential auth
+method were observed without saving. Codex's documented saved-callback behavior
+was also observed in the local probe. See the current [registration order and
+limitations](ynab6-registration-bootstrap.md#concrete-registration-order).
+The earlier closed-discovery-runtime option is no longer the default preparation
+route. No provider registration, actual connection or deployment is claimed.

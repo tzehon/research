@@ -19,6 +19,8 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 cmd=['codex','-c',f'mcp_servers.release_probe.url="{origin}/mcp"','-c','mcp_servers.release_probe.oauth.client_id="release-probe-native"','mcp','login','release_probe','--no-browser','--scopes','ynab:read,offline_access']
 if '--explicit-resource' in sys.argv[1:]:
  cmd[1:1]=['-c',f'mcp_servers.release_probe.oauth_resource="{origin}/mcp"']
+if '--saved-callback' in sys.argv[1:]:
+ cmd[1:1]=['-c','mcp_servers.release_probe.oauth.callback_url="http://127.0.0.1/callback"']
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
 try:
  output,_=p.communicate(timeout=5)

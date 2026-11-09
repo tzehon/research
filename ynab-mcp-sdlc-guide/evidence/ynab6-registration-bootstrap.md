@@ -67,37 +67,116 @@ python3 ynab-mcp-sdlc-guide/evidence/codex-callback-probe.py --explicit-resource
 This is request-shape evidence only. It does not pass actual hosted client
 acceptance, prove token authentication, or qualify refresh behavior.
 
-## Next concrete preparation
+## Resolution: publish policy first, inspect clients before startup
 
-1. Inspect whether entering the proposed HTTPS URL in ChatGPT's setup form reveals
-   static settings before a reachable server is required. Do not save a connection
-   or guess the resulting callback/auth method. This can remove one dependency
-   without a server change.
-2. Prefer a minimal, separately specified closed discovery/publication phase if
-   the client genuinely requires a reachable origin. It would expose only static
-   landing/privacy, health and accurate authorization/resource metadata; reject
-   authorization, enrollment, tokens and MCP execution; make no provider calls;
-   need no owner/grant store or real credentials; and advertise no DCR/CIMD. This
-   phase does **not** exist in the delivered application. Any implementation needs
-   a Jira amendment, tests, PR and separate merge decision before deployment.
-3. An alternative is an approved public static policy/landing publication before
-   YNAB registration, then the existing closed-enrollment runtime after client
-   settings are established. A rendered GitHub page is a candidate, but acceptance
-   of its URL and the change from the approved canonical `H/privacy` registration
-   sequence have not been verified. Do not silently substitute it.
-4. Before any hosted phase, finalize the actual available compliant hostname,
-   exact artifact, port/health behavior, resource needs, observed trial expiry
-   and attended credit-only stop procedure. Put exact values in 1Password and
-   obtain the concrete provider/deployment decision. A metadata-only phase still
-   consumes hosting resources and needs separate authorization.
-5. Register YNAB only after the chosen public-policy sequence, callback and
-   application form are concrete. The owner accepts the displayed agreement and
-   handles credentials through the approved private workflow. Then provision the
-   full reviewed runtime, run platform-log canaries and request live enrollment.
+The owner requested public-policy publication and client discovery. The reviewed
+policy and an accurate pre-deployment service page were published in research
+commit `1ca1dec`. Both rendered GitHub pages and raw documents returned anonymous
+HTTP 200; raw contents matched the local files exactly. The policy's substantive
+text matches delivered application revision `86eae2b`; only Markdown formatting,
+publication status and source/hosting notes were added.
 
-No provider/domain settings, real credentials, agreement acceptance, deployment,
-spending or live YNAB budget access occurred in this preparation. No new private
-1Password release record has been saved/read back.
+- [Public service page](https://github.com/tzehon/research/blob/main/ynab-mcp-sdlc-guide/public-service/README.md)
+- [Public privacy policy](https://github.com/tzehon/research/blob/main/ynab-mcp-sdlc-guide/public-service/PRIVACY.md)
+
+These give the upcoming provider-registration decision concrete, accessible
+website/policy candidates without starting compute or creating another hosting
+service. YNAB acceptance of these exact URLs has **not** been tested. The current
+approved hosting instructions name `H/` and `H/privacy`; explicitly include the
+initial GitHub URLs in the later owner registration decision rather than silently
+substituting them. The canonical hosted pages remain required before real
+consent; recheck both copies and update the provider URLs after public verification.
+
+### ChatGPT settings are inspectable while offline
+
+On 9 November, Plugins → Add → Add custom MCP server initially disabled Advanced
+OAuth settings. Entering the existing offline service URL enabled it. Discovery
+failed as expected, but the advanced form exposed all of these controls:
+
+| Control | Observed state |
+| --- | --- |
+| Registration method | User-Defined OAuth Client selected; DCR/CIMD unavailable |
+| Callback URL | Generated exact `https://chatgpt.com/connector/oauth/<callback-id>` displayed |
+| Client ID / secret | Editable fields |
+| Token endpoint auth method | `none`, `client_secret_basic`, `client_secret_post` offered; `client_secret_post` selection verified |
+| Endpoints / identity | Editable Auth URL, Token URL, Authorization server base, Resource; Registration URL may remain empty |
+| PKCE / scope | S256 checkbox, default scopes and base scopes available |
+| OIDC | Disabled; no identity scopes or userinfo required by our OAuth-only design |
+
+The form was cancelled without creating a plugin, entering credentials or
+accepting the warning. The observed callback was transient, used the old hostname,
+and is not the final registration. Discovery failure therefore does not block
+**inspection of configuration**, but this is not proof that ChatGPT will save or
+connect an offline server. Keep the final form open across provisioning, and only
+submit it after the separately approved deployment is ready. Re-read its callback
+before submission and after creation; do not reuse a discarded form's ID.
+
+### Codex saved callback verified
+
+A second local run with `--saved-callback` explicitly supplied the documented
+`mcp_servers.release_probe.oauth.callback_url="http://127.0.0.1/callback"` alongside
+the static client ID. Installed CLI 0.163.0 printed
+`http://127.0.0.1:<active-port>/callback`, one discovered resource, code/S256 and
+`ynab:read offline_access`. The metadata advertised issuer identification.
+No saved client configuration, real browser/consent/token or tool call was used.
+
+```sh
+python3 ynab-mcp-sdlc-guide/evidence/codex-callback-probe.py --saved-callback
+```
+
+This verifies the saved-callback behavior needed for repeatable setup. During
+actual setup, record the callback printed by the real client and confirm the
+server's exact path/literal-loopback match with the allowed port variation.
+The application configuration currently requires a port in its native callback;
+record an observed authorization-request URI for that setting, while Codex stores
+the callback without a port so it can select a free listener on another machine.
+Do not infer a completed production connection from this local probe.
+
+## Concrete registration order
+
+1. **Approve the final origin.** Inspect the existing Railway service and propose
+   an available compliant hostname. Retain source disconnection and offline state.
+   Bind `H`, issuer `H`, resource `H/mcp` and YNAB callback
+   `H/connect/ynab/callback` in the private release record. No new resources or
+   hostname changes occurred during this investigation.
+2. **Prepare the two client records.** In the final ChatGPT form enter `H/mcp`;
+   inspect its exact callback and select User-Defined OAuth Client with
+   `client_secret_post`. Prepare Auth URL `H/auth`, Token URL `H/token`,
+   authorization-server base `H`, resource `H/mcp`, S256 and the approved
+   `ynab:read offline_access` scopes. Leave DCR/CIMD/OIDC off. The separately
+   approved secret goes only into private stores and the intended client; never
+   this guide. Keep the form open until the service is ready, or recapture its
+   callback after any restart/reload. Prepare Codex's separate public client ID
+   and saved callback; no native-client secret is needed.
+3. **Approve and register YNAB.** Present the exact name, website/policy URLs
+   above, final upstream callback and displayed agreement for the owner's
+   concrete decision. If YNAB rejects GitHub-hosted publication, record the exact
+   reason and prepare a reviewed static-publication alternative; do not fake a
+   live policy URL. Save provider credentials through the private 1Password
+   workflow. Do not submit registration or accept terms from this checklist alone.
+4. **Prepare the release record and full closed-enrollment deployment.** It can
+   now have actual provider credentials and observed client callbacks. Retain
+   exact artifact, keys, one-process/replica/volume, health/port, credit-only
+   envelope and attended stop controls. Obtain the separate deployment decision.
+   No credential-free discovery runtime is presently necessary just to inspect
+   client settings; none was added to the application.
+5. **Verify before consent.** Check canonical public pages and metadata, denial
+   behavior, platform logs and callback/auth settings. Update YNAB website/policy
+   URLs to the canonical verified pages through the approved provider step.
+   Complete capability-protected owner enrollment only after its separate
+   authorization. Then finish the held ChatGPT form and actual Codex connection,
+   rechecking saved callbacks and token authentication on real traffic. If
+   discovery changes a callback, stop and align the exact private allowlist;
+   never use wildcard or duplicate speculative callbacks.
+6. **Qualify separately.** Actual client tool calls, token refresh/reconnect,
+   upstream expiry, restart/recovery and second-machine checks remain AC-12–AC-14.
+   No budget reads are enabled by this setup.
+
+The publication and pre-deployment discovery questions are resolved at the
+preparation level. Provider URL acceptance, final callback persistence and actual
+client behavior remain explicit execution checks. No provider/domain mutation,
+real credential creation, agreement acceptance, spending, deployment or live YNAB
+API request occurred. No new private release record has been saved/read back.
 
 ## Primary references checked
 
