@@ -4,7 +4,7 @@ Date: 9 November 2026 (Asia/Singapore). Application revision:
 `e6c27e7b7ca6089ec4c4f44d1f8a5a92c2d9a9e8`.
 [PR #6](https://github.com/tzehon/ynab-mcp/pull/6) contains authoritative approval
 links and per-criterion evidence. Jira remains the source of requirements and
-owner decisions. This report contains synthetic local evidence only.
+owner decisions. This report separates synthetic local qualification from authorized code delivery; it contains no hosted qualification evidence.
 
 ## Reproducible commands
 
@@ -77,5 +77,44 @@ browser-boundary evidence; no manual-browser success is claimed. This does not
 establish platform edge behavior or real client compatibility.
 
 No actual provider settings, credentials, grants, spending, deployment or budget
-requests were used. Merge and AC-11 delivery checks need a separate owner decision;
-AC-12–AC-14 need separately approved hosted enrollment/client/lifecycle observations.
+requests were used. The owner subsequently authorized the delivery recorded below.
+AC-12–AC-14 still need separately approved hosted enrollment/client/lifecycle observations.
+
+## Authorized delivery — 9 November 2026
+
+The owner explicitly approved rebase merge, delivered Jira verification and branch
+cleanup in guided chat. Pre-merge checks reconfirmed exact approved Jira fields,
+personal decision revisions/authors, reviewed head, completed native reviews,
+resolved threads and required checks. GitHub merged with the expected-head guard.
+
+| Reviewed commit | Delivered commit | Patch comparison |
+| --- | --- | --- |
+| 4f689fc | a990a07 | equal |
+| 600172b | d9b1e3a | equal |
+| 7e07db3 | 81f8268 | equal |
+| 6eda881 | e66b415 | equal |
+| b6b772c | 6c09f29 | equal |
+| 679d7ba | fd8c166 | equal |
+| 2a8f829 | d354b90 | equal |
+| e6c27e7 | d00de74 | equal |
+
+`git range-diff 3435818..e6c27e7 3435818..d00de74` reports all eight
+pairs equal; `git diff --quiet e6c27e7 d00de74` succeeds. Delivered revision is
+`d00de747489c98b362d9ec78f035bc42ff4930bc`.
+[Main CI run 42552979487](https://github.com/tzehon/ynab-mcp/actions/runs/42552979487)
+passes **221 tests, zero failures**, and reports `CONTAINER_CHECK_OK`. The PR-only
+metadata job is correctly skipped on main push; its final pre-merge run passed.
+
+Native Jira Development shows PR #6 as MERGED and every delivered commit above.
+Chrome navigation followed each delivered commit's associated PR #6 and its Jira
+return link to the correct issue. Original and rebased commit entries both remain
+in Jira history; delivered hashes, rather than only the original branch hashes,
+were checked. Remote branch deletion was verified; local branch and stale remote
+tracking ref were removed. Local main is synchronized and clean.
+
+The four approved Jira fields remain exactly unchanged. Independent read-back
+confirms Ready to release/category In Progress. The connector omits null resolution
+fields; targeted JQL requiring empty Resolution and resolved date returns the issue,
+with no further page. The complete project mismatch audit returns no issues.
+AC-11 is complete; AC-12–AC-14 remain pending. No provider or deployment action was
+performed, and real client/lifecycle behavior is still unverified.
