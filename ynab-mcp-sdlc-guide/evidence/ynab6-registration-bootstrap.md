@@ -200,6 +200,23 @@ The complete Jira status/resolution mismatch audit returned no issues and a fina
 page. The hosted Task remains Ready to release. No application code, real
 credentials, agreement, spending, deployment or live grant was changed.
 
+## Domain replacement completed after separate approval
+
+The owner explicitly approved replacing the existing public hostname with the
+exact prepared neutral candidate, preserving port 3000 and offline/disconnected
+state. The available candidate was saved through Update. An independent page
+reload confirmed the new saved hostname and port 3000; Source still offers
+Connect Repo/Connect Image. The Deployments page explicitly reports no active
+deployment and shows only the prior removed attempt. No source reconnect or
+deployment occurred. Exact origin and derived issuer/resource/upstream callback
+are recorded in private Jira evidence; updating and reading back the 1Password
+release record is still pending.
+
+The final-origin decision in step 1 is complete. Continue with final client
+records and the concrete provider registration decision in steps 2–3. No new
+credentials, agreement acceptance, spending, real client grant or budget access
+was performed during the domain replacement.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
