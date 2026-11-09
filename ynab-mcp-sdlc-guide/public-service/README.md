@@ -22,3 +22,9 @@ This public page and policy provide a registration-time publication before the
 service starts. The future canonical hosted pages remain `/` and `/privacy`;
 actual provider registration and deployment require their separate concrete
 approvals. Publication here does not claim YNAB has accepted the application.
+
+---
+
+We are not affiliated, associated, or in any way officially connected with YNAB or any of its subsidiaries or affiliates. The official YNAB website can be found at [https://www.ynab.com](https://www.ynab.com).
+
+The names YNAB and You Need A Budget, as well as related names, tradenames, marks, trademarks, emblems, and images are registered trademarks of YNAB.
