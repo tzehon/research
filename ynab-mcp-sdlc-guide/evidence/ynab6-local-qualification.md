@@ -118,3 +118,16 @@ fields; targeted JQL requiring empty Resolution and resolved date returns the is
 with no further page. The complete project mismatch audit returns no issues.
 AC-11 is complete; AC-12–AC-14 remain pending. No provider or deployment action was
 performed, and real client/lifecycle behavior is still unverified.
+
+### Post-merge metadata recheck
+
+The delivery-evidence PR-body edit triggered
+[run 42553395246](https://github.com/tzehon/ynab-mcp/actions/runs/42553395246).
+Initial application checks passed, but the metadata job reported `Git range
+unavailable`: after rebase and automatic branch deletion, its full checkout did
+not include the original PR head. Temporarily restoring only reviewed `e6c27e7`
+at the original issue branch allowed the unchanged validator to run. Attempt 2
+passed both jobs. The temporary remote branch was deleted again, tracking refs
+pruned, and absence of local/remote feature branches plus clean main verified.
+No code/check was weakened. Section 2.6 documents this recovery; a permanent
+workflow correction would require a separate reviewed application PR.
