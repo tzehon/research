@@ -281,6 +281,34 @@ registration, credential handling, ChatGPT creation, hosted deployment and actua
 client qualification remain pending. Private 1Password record save/read-back is
 still unverified. Both forms are retained for continuation.
 
+## YNAB registration saved after explicit approval
+
+The owner explicitly approved the displayed API terms, initial public GitHub
+website/privacy URLs, sole final-origin callback and provider credential creation.
+Checked the terms acknowledgment and saved the application. YNAB opened the
+application detail page in Restricted Mode with generated client credentials.
+An independent Edit page read-back confirms the exact prepared name, description,
+website/privacy URLs and sole redirect; default plan selection remains off and
+the terms acknowledgment is saved. This proves registration accepted those field
+values, not a separate YNAB compliance review or functioning OAuth connection.
+
+The credential detail tab is retained for the owner to copy the provider client
+ID and secret directly into the existing **YNAB MCP deployment** 1Password item,
+under `YNAB_CLIENT_ID` and `YNAB_CLIENT_SECRET`. Secret values were not printed in
+chat or committed. Private storage completion remains pending until the owner
+confirms it; no claim of independent 1Password read-back is made. The saved-field
+proof screenshot uses the non-secret Edit form.
+
+Do not click the provider's New Authorization link: the observed generated link
+has an empty scope and does not run the service's capability-protected enrollment
+flow. Later authorization must originate through the reviewed service with
+`read-only`, state and PKCE after separate deployment/enrollment approval.
+
+ChatGPT's prepared form remains open, secret empty and plugin uncreated. Codex
+saved configuration is unchanged. No authorization grant, account-identity API
+call, budget read or deployment occurred. Hosted-page attribution correction,
+private release record/keys, release decision and hosted AC-12–AC-14 remain open.
+
 ## Primary references checked
 
 - [YNAB application requirements](https://api.ynab.com/#oauth-requirements)
