@@ -1,0 +1,23 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_49fd3975282f30 3,17,22,289-296,438-439
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-attribution-qualification.md
+  s_eb80e8fdbdac14::t_49fd3975282f30 72-103
+ynab-mcp-sdlc-guide/evidence/ynab6-registration-bootstrap.md
+  s_eb80e8fdbdac14::t_49fd3975282f30 325-351
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32894cc49faac6e094e331167ce1e7a89c717140",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
