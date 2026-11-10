@@ -1,0 +1,25 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_01ddaec1e125c0 3,36,43,300,304-305,464-469
+ynab-mcp-sdlc-guide/evidence/ynab6-host-header-investigation.md
+  s_1d643f41a6b8a6::t_2ca61454ead508 3-4
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-approval.md
+  s_1d643f41a6b8a6::t_7ffd35246d7840 3-4
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-result.md
+  s_1d643f41a6b8a6::t_bd8278d9b1e0db 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3da8b752846e8098719f50f8ed05f8afb9676413",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
