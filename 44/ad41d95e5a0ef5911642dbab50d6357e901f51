@@ -1,0 +1,57 @@
+ynab-mcp-sdlc-guide/evidence/ynab6-closed-deployment.md
+  s_eb80e8fdbdac14::t_67262bd7d5974b 2,4,6,8
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_1b5db859e196cd 281-282
+  s_eb80e8fdbdac14::t_67262bd7d5974b 283,299,459
+  s_eb80e8fdbdac14::t_56ec7f1a1f5663 4,33
+  s_eb80e8fdbdac14::t_a0583cc6cd60c2 461
+  s_1d643f41a6b8a6::t_a4e67d8f0e2172 463
+  s_1d643f41a6b8a6::t_01ddaec1e125c0 36,465,467,469
+  s_eb80e8fdbdac14::t_541aa2faca1813 471-472
+  s_1d643f41a6b8a6::t_ae1f3b9aaa2cc7 473-474
+  s_eb80e8fdbdac14::t_3b2fbb9fb09eec 477-478
+  s_65223aa8f65419::t_a02d8a6363d35c 475-476
+  s_eb80e8fdbdac14::t_822cd5bdc57dc9 479-480
+  s_65223aa8f65419::t_02b59a0cd96755 481-482
+  s_eb80e8fdbdac14::t_b1c2dab6528f00 24,301,305,483-484
+ynab-mcp-sdlc-guide/evidence/ynab6-host-header-investigation.md
+  s_eb80e8fdbdac14::t_77e354a63c9617 2,4,6,8
+  s_1d643f41a6b8a6::t_2ca61454ead508 4
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-approval.md
+  s_1d643f41a6b8a6::t_d38cb3ac42c20e 2,4,6,8
+  s_1d643f41a6b8a6::t_7ffd35246d7840 4
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-result.md
+  s_1d643f41a6b8a6::t_bd8278d9b1e0db 2,4,6,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "44ad41d95e5a0ef5911642dbab50d6357e901f51",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    },
+    "s_65223aa8f65419": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c412-1b14-7361-b650-b4354480264d",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    },
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
