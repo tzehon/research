@@ -18,3 +18,17 @@ PROGRESS.md. This audit does not grant authority to close unrelated work.
 
 Application changes still require feature branches/PRs and a separate owner
 merge decision. Do not overwrite the application's AGENTS.md with the template.
+
+## Private provider evidence
+
+Keep provider investigation details, reproduction scripts and correspondence in
+the private release records/Jira, outside this public repository. Public progress
+should state only generic qualification status and next approval gates. Do not
+restore the removed diagnostics from older clones or Git history. After the
+publication cleanup, re-clone stale checkouts; do not merge or push the old main
+lineage. The unresolved hosted acceptance gap remains open.
+
+Research is private by owner decision following this cleanup. Do not restore
+public visibility without an explicit owner decision and review of retained
+GitHub objects/caches. The registered service/privacy pages previously hosted
+here need an approved public replacement before live enrollment.

@@ -49,3 +49,7 @@ Saved a concrete `closed-deployment-r1` proposal in Jira and a protected local r
 The planned manual Railway upload rebuilds this exact clean source with the pinned Dockerfile; record and verify remote build/deployment evidence before accepting it. It does not claim byte-identical local/remote image digests. Runtime secrets are not declared as Dockerfile arguments. No source reconnection or registry publication is needed. References: [Dockerfile detection and build arguments](https://docs.railway.com/builds/dockerfiles), [health checks](https://docs.railway.com/deployments/healthchecks).
 
 Owner approval of the concrete resource/credential/spend/deployment proposal is pending. After it, perform only closed-mode public boundary/storage/log-canary checks, then stop compute at session end. Live YNAB consent, normal owner mode and actual-client qualification remain separately approved steps. No provider settings, credentials, resources or deployment were changed in this preparation session; application checkout remains unchanged.
+
+## Subsequent execution — 10 November
+
+The owner approved closed-deployment-r1 and it was executed. The service was stopped after attended checks; a hosted acceptance requirement remains unmet. See the [closed-deployment evidence](ynab6-closed-deployment.md) for current results and resume conditions. The pending-decision wording above records the earlier preparation checkpoint.

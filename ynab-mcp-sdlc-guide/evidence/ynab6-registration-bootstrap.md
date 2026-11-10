@@ -1,5 +1,7 @@
 # Registration and discovery ordering — 9 November 2026
 
+**10 November publication update:** The owner made the research repository private during investigation-publication cleanup. The GitHub service/privacy links below are historical registration values and no longer establish anonymous availability. Preserve the approved content; republish it at an approved public location and verify/update registration links through the normal project workflow before live enrollment. No registration changes or deployment were performed by this cleanup.
+
 Preparation after delivered PR #7 at `86eae2bb74db70a39bc745227fa9c092b894d210`.
 This report records evidence and next choices; it grants no deployment or provider
 permissions. Hosted AC-12–AC-14 remain pending.

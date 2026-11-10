@@ -196,3 +196,7 @@ ops-manager-alerts-creation/logs/
 .automation_alert_ids.json
 atlas-alerts-creation/.automation_alert_ids.json
 ops-manager-alerts-creation/.automation_alert_ids.json
+# Provider investigation diagnostics are retained privately.
+/ynab-mcp-sdlc-guide/evidence/host-header-*.mjs
+/ynab-mcp-sdlc-guide/evidence/host-header-*.py
+/ynab-mcp-sdlc-guide/evidence/retest-expired-enrollment.mjs
