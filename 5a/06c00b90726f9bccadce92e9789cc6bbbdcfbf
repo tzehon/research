@@ -1,0 +1,82 @@
+ynab-mcp-sdlc-guide/evidence/ynab6-closed-deployment.md
+  s_5ff3750a53d410::t_925fde0e0876bd 1,3,5,7,9
+  s_eb80e8fdbdac14::t_67262bd7d5974b 2,4,6,8
+ynab-mcp-sdlc-guide/evidence/ynab6-registration-bootstrap.md
+  s_5ff3750a53d410::t_0b81c0f11ce6e6 3-4
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-result.md
+  s_1d643f41a6b8a6::t_bd8278d9b1e0db 2,4,6,8
+  s_5ff3750a53d410::t_925fde0e0876bd 1,3,5,7,9
+ynab-mcp-sdlc-guide/evidence/ynab6-deployment-readiness.md
+  s_5ff3750a53d410::t_925fde0e0876bd 55
+  s_65223aa8f65419::t_97a7933d608a10 52-54
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-approval.md
+  s_5ff3750a53d410::t_925fde0e0876bd 1,3,5,7,9
+  s_1d643f41a6b8a6::t_d38cb3ac42c20e 2,6,8
+  s_1d643f41a6b8a6::t_7ffd35246d7840 4
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_ae1f3b9aaa2cc7 475-476
+  s_65223aa8f65419::t_02b59a0cd96755 483-484
+  s_1d643f41a6b8a6::t_1b5db859e196cd 283-284
+  s_5ff3750a53d410::t_0b81c0f11ce6e6 6,14,487-488
+  s_eb80e8fdbdac14::t_3b2fbb9fb09eec 479-480
+  s_eb80e8fdbdac14::t_b1c2dab6528f00 26,303,307,485-486
+  s_eb80e8fdbdac14::t_56ec7f1a1f5663 4,35
+  s_eb80e8fdbdac14::t_67262bd7d5974b 285,301,461
+  s_65223aa8f65419::t_a02d8a6363d35c 477-478
+  s_5ff3750a53d410::t_edfe791c5f19c6 5,490-492
+  s_5ff3750a53d410::t_925fde0e0876bd 3,36,42,45,286-287,302,306,308,462,464,466,468,470,472,489
+  s_1d643f41a6b8a6::t_01ddaec1e125c0 38,467,469,471
+  s_eb80e8fdbdac14::t_541aa2faca1813 473-474
+  s_1d643f41a6b8a6::t_a4e67d8f0e2172 465
+  s_eb80e8fdbdac14::t_a0583cc6cd60c2 463
+  s_eb80e8fdbdac14::t_822cd5bdc57dc9 481-482
+ynab-mcp-sdlc-guide/AGENTS.md
+  s_5ff3750a53d410::t_925fde0e0876bd 21-29
+  s_5ff3750a53d410::t_edfe791c5f19c6 30-34
+ynab-mcp-sdlc-guide/evidence/ynab6-host-header-investigation.md
+  s_1d643f41a6b8a6::t_2ca61454ead508 4
+  s_5ff3750a53d410::t_925fde0e0876bd 1,3,5,7,9
+  s_eb80e8fdbdac14::t_77e354a63c9617 2,6,8
+.gitignore
+  s_5ff3750a53d410::t_925fde0e0876bd 198-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5a06c00b90726f9bccadce92e9789cc6bbbdcfbf",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    },
+    "s_5ff3750a53d410": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1c412-1b14-7361-b650-b4354480264d",
+        "model": "unknown"
+      },
+      "human_author": null
+    },
+    "s_65223aa8f65419": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c412-1b14-7361-b650-b4354480264d",
+        "model": "gpt-6-astra"
+      },
+      "human_author": null
+    },
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
