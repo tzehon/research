@@ -1,0 +1,19 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_65223aa8f65419::t_02b59a0cd96755 3,304-305,480-481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55bfa69dabf70bfe8833dad9c45a5f432c193308",
+  "prompts": {},
+  "sessions": {
+    "s_65223aa8f65419": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c412-1b14-7361-b650-b4354480264d",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
