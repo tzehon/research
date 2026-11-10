@@ -1,0 +1,29 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_1d643f41a6b8a6::t_a4e67d8f0e2172 3,285,304-305,462-463
+ynab-mcp-sdlc-guide/evidence/host-header-retest-check.mjs
+  s_1d643f41a6b8a6::t_5d2e5f4d7f4584 1-32
+ynab-mcp-sdlc-guide/evidence/host-header-retest.py
+  s_1d643f41a6b8a6::t_7d075ddfc66ea2 1-95
+ynab-mcp-sdlc-guide/evidence/retest-expired-enrollment.mjs
+  s_1d643f41a6b8a6::t_69a731e50b44a4 1-32
+ynab-mcp-sdlc-guide/evidence/ynab6-host-header-investigation.md
+  s_1d643f41a6b8a6::t_8df60a96526766 3,29-30
+ynab-mcp-sdlc-guide/evidence/ynab6-hosted-retest-approval.md
+  s_1d643f41a6b8a6::t_d38cb3ac42c20e 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c68819cc07eb12021f650502f641349deef170a3",
+  "prompts": {},
+  "sessions": {
+    "s_1d643f41a6b8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
