@@ -1,0 +1,28 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_56ec7f1a1f5663 3-4,33-34,36
+  s_eb80e8fdbdac14::t_a0583cc6cd60c2 40,43,284-285,304-305,460-461
+ynab-mcp-sdlc-guide/evidence/host-header-local.mjs
+  s_eb80e8fdbdac14::t_ee7a8ad3b6accc 1-83
+ynab-mcp-sdlc-guide/evidence/host-header-matrix.py
+  s_eb80e8fdbdac14::t_e32aed99ee1ecc 1-57
+ynab-mcp-sdlc-guide/evidence/ynab6-closed-deployment.md
+  s_eb80e8fdbdac14::t_8073a6d4627634 56-57
+ynab-mcp-sdlc-guide/evidence/ynab6-host-header-investigation.md
+  s_eb80e8fdbdac14::t_77e354a63c9617 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10fe73fa74d5ea5eaae4f6c155dff5b8a7c46eb7",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
