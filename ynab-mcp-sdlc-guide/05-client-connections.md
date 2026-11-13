@@ -76,6 +76,17 @@ Observed with CLI 0.163.0 on 13 November 2026. Check installed
    desktop chats may need a new session/connection refresh. Configuration alone
    is not evidence of usable tools.
 
+For automated qualification launched inside Codex Desktop, inspect the actual
+tool event's server name. The inherited desktop tools bridge can route a nested
+CLI invocation through the installed ChatGPT connector instead of the native
+`ynab` server. For an isolated ephemeral CLI check, remove
+`CODEX_APP_TOOLS_PIPE_PATH` only from that child process environment, disable
+apps/plugins for that invocation, and retain the read-only sandbox and explicit
+native OAuth configuration. Require tool events with `server: "ynab"`. Do not
+change global settings or export the managed token cache. A model's summary of
+available tools or denial is insufficient; inspect actual tool events/startup
+errors, especially when revoked credentials prevent initialization.
+
 ## Connect ChatGPT
 
 1. In the intended account/workspace, open Plugins → + → Add custom MCP server.
@@ -120,6 +131,10 @@ returned data; that is distinct from the server's storage/logging boundary.
 | Restart | Endpoint/owner state survives reviewed restart; stale grants deny |
 
 Transaction windows are inclusive, at most 90 days, with limit at most 100.
+`ynab_list_plans` returns live mode and selected plan metadata; the four data
+tools additionally return source and retrieval-time context. Verify read scope
+in protected-resource metadata; authorization-server metadata describes its
+own scopes separately.
 Pending items are excluded and splits remain nested. There is no pagination or
 complete-history guarantee. If truncated, narrow the window. Do not infer complete
 spending totals from limited results. Preserve exact integer milliunits.
@@ -139,6 +154,11 @@ behavior explicitly.
 - Disconnect: use /connection. This removes usable service grants and plan
   selection. Reconnect through OAuth and select plans again. Revoke upstream
   application access separately in YNAB when retiring it.
+- ChatGPT reconnect: Settings → Plugins → MCP Tools for YNAB → the existing
+  account's Actions → Reconnect. Preserve the same account and permissions.
+- Codex reconnect: repeat `codex mcp login ynab --scopes ynab:read,offline_access`.
+  A revoked refresh credential can fail during MCP initialization before tools
+  load. Successful login and a fresh actual tool call establish recovery.
 - New release: retain issuer/resource/keys/volume, reviewed PR delivery and hosted
   checks. Refresh client metadata after tool changes.
 
