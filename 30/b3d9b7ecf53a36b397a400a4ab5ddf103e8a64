@@ -1,0 +1,22 @@
+ynab-mcp-sdlc-guide/evidence/ynab9-spending-accuracy.md
+  s_eb80e8fdbdac14::t_e5957c2e58c1e0 35-40
+  s_eb80e8fdbdac14::t_b8ce107324a144 1-34,41-55
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_e5957c2e58c1e0 3,5,25,30,44,46,48-50,64,542-543
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "30b3d9b7ecf53a36b397a400a4ab5ddf103e8a64",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
