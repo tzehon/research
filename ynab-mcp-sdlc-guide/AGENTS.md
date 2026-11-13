@@ -1,5 +1,16 @@
 # Working with the YNAB SDLC guide
 
+## Standing owner authorization — 13 November 2026
+
+The owner now authorizes Codex to post approvals on their behalf and continue
+through implementation, reviewed PRs, fixes, rebase merges, branch cleanup,
+deployment and usable owner-only read access from Codex/ChatGPT. This supersedes
+repeated personal approval waits in this guide. Record concrete scopes and
+decisions in Jira, identifying delegated approval truthfully. Keep required
+reviews/checks, privacy controls and existing spending limits. Ask only for
+necessary human intervention or a commitment outside those limits. Keep research
+private and do not resume the abandoned GitHub removal request.
+
 Follow the research repository instructions and preserve the active handoff in
 PROGRESS.md. Jira owns requirements and owner approvals. Keep actual site URLs,
 attachment/comment IDs, credentials and financial data out of this public guide.
