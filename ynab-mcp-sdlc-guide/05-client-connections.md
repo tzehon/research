@@ -1,104 +1,156 @@
 # 05 — Connect Codex and ChatGPT, then prove both work
 
-This chapter connects the same Railway-hosted, read-only YNAB MCP server to two clients. Complete the authentication chapter first. Use fixtures for the first successful connection; turn on live YNAB access only after the negative authorization tests pass. These are implementation and acceptance instructions, not a claim that the server or either connection already exists.
+The current implementation uses integrated YNAB OAuth. Auth0/Google setup is a
+paused alternative; do not use its client IDs, issuer or callbacks here. The owner
+signs in to YNAB, while the MCP service issues separate credentials to each client.
+YNAB access and refresh tokens stay encrypted on the server.
 
-## Check access before spending money
+Read PROGRESS.md for actual results. This procedure does not claim all checks have
+passed. Exact deployment values, owner identity and credentials belong in the
+private release register/1Password. Never copy token caches between machines.
 
-In your actual ChatGPT account and intended workspace, open [Plugins](https://chatgpt.com/plugins) and look for **+ → Add custom MCP server**. Check that OAuth configuration accepts a pre-registered client. Availability depends on account/workspace permissions and security settings; this guide does not assume a particular subscription unlocks it. If the control is missing, resolve eligibility with the workspace administrator or current account settings before buying hosting or changing plans. The documented web flow uses custom MCP plugins and supports supplied OAuth client credentials. [OpenAI custom MCP guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+## Before connecting
 
-In Codex, check the installed version and `codex mcp add --help`. Confirm that `--url`, `--oauth-client-id`, and OAuth login are available. Use the installed client's current controls if labels differ. Desktop/CLI local-host configuration is separate from a ChatGPT web connection; completing one does not demonstrate the other works.
+1. Verify the reviewed deployment is healthy and within its hosting budget/lifetime.
+   Resume a stopped trial service only within recorded limits; do not upgrade or
+   attach payment details to fix a timeout.
+2. Verify public service/privacy pages and the YNAB callback. Complete private
+   owner enrollment once and confirm the intended account through the private
+   operator socket. Enrollment discards temporary upstream tokens and does not
+   establish a normal client connection.
+3. Remove enrollment settings. Normal live operation requires the verified owner,
+   DATA_MODE=live and LIVE_YNAB_ENABLED=true; remove the fixture allowlist. Preserve
+   keys and encrypted volume. Empty owner plan selection denies budget reads.
+4. Verify metadata, PKCE S256, exact issuer and /mcp resource. Missing credentials
+   must be challenged or denied; closed enrollment returns 403 for normal MCP.
+   A successful browser GET alone does not prove MCP works.
 
-## Record the connection contract
-
-Record these **non-secret** values in the deployment issue or portable progress index:
-
-| Item | Expected value |
+| Contract | Verify privately |
 |---|---|
-| MCP endpoint | Exact `MCP_PUBLIC_URL`, ending in `/mcp` |
-| Transport | Streamable HTTP over public HTTPS |
-| Resource/audience | `AUTH_AUDIENCE`, exactly equal to `MCP_PUBLIC_URL` |
-| Authorization issuer | Exact `AUTH_ISSUER`, including any trailing slash |
-| API permission | Project-defined `ynab:read` |
-| Permitted person | `AUTH_ALLOWED_SUBJECT` under that issuer |
-| Client registrations | Separate Auth0 registrations for Codex and ChatGPT |
-| Initial data mode | `DATA_MODE=fixtures` |
+| Endpoint/transport | Exact HTTPS /mcp URL; Streamable HTTP |
+| Resource/audience | Same exact /mcp URL |
+| Issuer | Integrated service origin |
+| Scopes | ynab:read; offline_access for continued access |
+| Native client | Registered public client; token method none |
+| Web client | Separate confidential client and matching secret/method |
+| Owner | Verified YNAB UUID, never inferred from email |
+| Data | Live after confirmation; local fixture modes remain synthetic |
 
-The revised flow is [Connect YNAB](03b-ynab-oauth.md): the authorization component binds the verified YNAB owner and issues a separate MCP token. Upstream YNAB access/refresh tokens stay in the protected durable server store; neither client receives them, and they are never tool arguments/results. The Auth0-specific commands below are a paused alternative pending issuer selection; do not configure them as the integrated flow before its specification is approved.
+## Connect Codex on this or another machine
 
-The default design uses explicit OAuth client registrations: a public native Codex client and a confidential ChatGPT web client. It avoids requiring open dynamic registration or a custom OAuth proxy. Client IDs may be recorded; client secrets, authorization codes, access tokens and refresh tokens may not. A model API key is unnecessary for this server: it exposes YNAB tools and does not call an OpenAI model API.
+Observed with CLI 0.163.0 on 13 November 2026. Check installed
+`codex mcp add --help` and `codex mcp login --help` on other versions.
 
-## Prepare discovery and login
-
-Before adding either client, run the project's unauthenticated smoke test against Railway. Expect a `401` challenge pointing to protected-resource metadata, then readable metadata advertising the correct resource and Auth0 issuer. Verify authorization-server metadata exposes PKCE `S256`. A normal browser GET to `/mcp` is not a substitute for an MCP initialization test.
-
-The server must verify the token's signature, issuer, audience, lifetime, scope and allowed subject before returning financial data. A successful Auth0 login alone is insufficient. OpenAI's authentication contract uses resource discovery, authorization code plus PKCE, and token validation; the exact callback depends on issuer-identification support. Copy the callback actually shown by the client instead of using a URL from a tutorial. [OpenAI authentication requirements](https://developers.openai.com/plugins/build/auth)
-
-## Connect Codex
-
-1. In Auth0, obtain the client ID for the dedicated **Native** application from the authentication chapter. Its token-endpoint method is `none`; do not give a desktop client a secret.
-2. On the computer that will run Codex, add the remote server:
+1. Install/sign into Codex. Obtain the existing endpoint and public native client
+   ID from the private register. No native secret or PAT is needed.
+2. Add the server if it does not already exist:
 
    ```bash
    codex mcp add ynab \
      --url 'https://YOUR-SERVICE.up.railway.app/mcp' \
-     --oauth-client-id 'YOUR_CODEX_CLIENT_ID' \
-     --oauth-resource 'https://YOUR-SERVICE.up.railway.app/mcp'
+     --oauth-client-id 'YOUR_REGISTERED_NATIVE_CLIENT_ID'
    ```
 
-3. Register the exact callback printed by Codex in that Auth0 application's allowed callbacks. If Auth0 rejects an ephemeral loopback port, edit the existing `[mcp_servers.ynab.oauth]` table in the local Codex configuration and set `callback_port = 45461` (or another available port). Preserve its generated `client_id`, `callback_url` and other fields; do not create a duplicate table. Retry login and register the actual resulting `redirect_uri`, including that port when present. Retain the exact host/path; do not substitute `localhost` for `127.0.0.1` or use a callback wildcard.
-4. Run `codex mcp login ynab --scopes ynab:read`. Sign in as the one permitted Auth0 user and complete consent. Do not paste returned codes or tokens into this chat.
-5. Run `codex mcp list`, then start a fresh Codex chat and use `/mcp` to inspect available tools. If using the desktop server-settings UI, choose Streamable HTTP, save the same URL, restart the connection, and authenticate.
+   This can start login immediately with default scopes. If it requests openid
+   instead of ynab:read, cancel that login with Ctrl-C; configuration was already
+   saved. Continue with explicit supported scopes rather than relaxing the server.
+3. Start login:
 
-Codex supports pre-registered client IDs, OAuth login, and host-local MCP configuration. Its generated callback and stored configuration are the authority for this installation. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp), [MCP CLI commands](https://learn.chatgpt.com/docs/developer-commands#codex-mcp)
+   ```bash
+   codex mcp login ynab --scopes ynab:read,offline_access
+   ```
+
+   On the observed version, omit --oauth-resource: discovery already supplies it.
+   An explicit override produced duplicate resource parameters rejected by the
+   strict server. For an existing entry, remove only its redundant oauth_resource
+   key; preserve all other local configuration.
+4. Check the actual callback. The registered literal-loopback host/path must
+   match; this provider accepts the native client's ephemeral port. Do not replace
+   127.0.0.1 with localhost, use a wildcard or use ChatGPT's callback.
+5. Consent to the named native client, continue to YNAB and authorize the intended
+   owner. Expect the CLI to report successful login. Never paste codes/tokens here.
+6. Open the service's /connection/plans in that browser session, select up to ten
+   plans and save. This allowlist is separate from YNAB's broad read-only scope;
+   new plans are never selected automatically.
+7. Inspect `codex mcp list` and test real calls in a fresh Codex session. Existing
+   desktop chats may need a new session/connection refresh. Configuration alone
+   is not evidence of usable tools.
 
 ## Connect ChatGPT
 
-1. Open **Plugins → + → Add custom MCP server** in the intended account/workspace.
-2. Name it **YNAB Read Only — Fixtures** initially. Enter the complete Railway `/mcp` URL.
-3. Select **OAuth**. Supply the dedicated ChatGPT application's client ID and secret directly into the product's credential fields. Match the token-endpoint authentication method configured in Auth0; use the documented secret method selected in the authentication chapter. If a scope field is shown, set `ynab:read`; the server's metadata/challenge must advertise it too. Do not select anonymous or mixed authentication for this private server.
-4. Copy the exact callback shown for this connection into the ChatGPT application's Auth0 allowed callbacks. Save the Auth0 configuration before retrying the connection. If the UI reveals the callback only after creation, create the configuration, register the displayed callback, then reconnect.
-5. Complete the displayed consent, create/install the plugin, and review the discovered tool names. Start a new conversation and select it with `@`.
-6. Ask it to call `ynab_list_plans` using fixture data. Expand the tool call and verify that result explicitly identifies fixture data. Configuration may still use YNAB's older `BUDGET` naming; returned plan IDs are the identifiers to use.
+1. In the intended account/workspace, open Plugins → + → Add custom MCP server.
+   If missing, resolve account/workspace eligibility before changing hosting.
+2. Name it MCP Tools for YNAB, supply the complete /mcp URL and choose OAuth.
+   Open Advanced OAuth settings; wait for discovery against the healthy server.
+3. Choose User-Defined OAuth Client. Enter the registered web ID/secret privately
+   and match the configured token method (client_secret_post for this deployment).
+   DCR/CIMD are not enabled. Do not choose anonymous/mixed authentication.
+4. Copy the callback shown **after successful discovery** to the private
+   OAUTH_WEB_CALLBACK configuration. Restart the reviewed service if it changed.
+   The observed form changed its callback after discovery: an offline placeholder
+   was not authoritative. Do not guess it.
+5. Select ynab:read and include offline_access in base scopes for continued access.
+   Turn off OIDC enabled: the service uses OAuth without OpenID scopes/userinfo,
+   even though discovery can select that checkbox automatically. Preserve exact
+   discovered authorization/token/resource endpoints and PKCE support.
+6. Review the custom-server warning, create the plugin and complete web-client/
+   YNAB consent. This grants access to selected plans; perform human consent when
+   the browser requires it.
+7. Inspect the five tools, select the plugin in a conversation and run the matrix
+   below. A saved form or installed plugin alone does not establish usable reads.
 
-After changing tool metadata, deploy the server, open this connection's management page and select **Refresh**, then test in a new conversation. Endpoint validation and tool discovery are part of OpenAI's documented connection workflow. [Connect and test](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+## Acceptance evidence
 
-## Acceptance evidence for both clients
+Record each actual client separately in Jira: date/version, deployed/reviewed SHA,
+mode, tool and pass/fail. Do not record financial contents, account/plan IDs or
+credentials as evidence, in source or public PRs. Client conversations may retain
+returned data; that is distinct from the server's storage/logging boundary.
 
-Create one small test table in the relevant Jira issue. Record date, deployment commit SHA, client/version, fixture/live mode, tool name, pass/fail and a redacted evidence link. Do not copy transactions or balances into a public PR. Owner login, discovery, normal tool calls and a second-user denial must be observed in each actual client. Run crafted malformed-token/input cases in the server test harness or Inspector; ChatGPT's UI is not expected to let you inject forged tokens. Record which surface produced each result:
-
-| Test | Required evidence |
+| Check | Required observation |
 |---|---|
-| Initialization and `tools/list` | Inspector or protocol test shows only the intended read tools and valid schemas. Each client discovers the same capabilities. |
-| `tools/call` | `ynab_list_plans` and `ynab_list_transactions(plan_id, since_date, limit, cursor)` return fixture data matching the schemas. |
-| Follow-up | `ynab_list_accounts(plan_id)`, `ynab_list_categories(plan_id)` and `ynab_get_month(plan_id, month)` use a returned plan ID; month is `YYYY-MM-01`. |
-| Boundary | A disallowed plan, malformed ID and excessive date range fail without upstream access or private data. |
-| Completeness | A capped transaction result has an opaque continuation cursor or explicit truncation; the assistant does not describe an incomplete sum as a complete total. |
-| Unauthorized person | A different Auth0 user authenticates but is refused by the server. No YNAB request occurs. |
-| Missing/wrong token (server harness) | Missing, expired, wrong-issuer, wrong-audience and insufficient-scope tokens fail; exercise controlled tokens in the harness, not by injecting them into ChatGPT UI. |
-| No writes | A request to create/change/delete a transaction cannot find or call a write tool. |
-| Restart | The same URL still works after a Railway restart/redeploy; login is renewed only when required. |
+| Discovery | Exactly five intended read-only tools; no write tools |
+| Selection | ynab_list_plans returns selected metadata and live context |
+| Accounts | ynab_list_accounts succeeds for a selected plan |
+| Categories | ynab_list_categories returns metadata only |
+| Month | ynab_get_month succeeds with an explicit YYYY-MM-01 month |
+| Transactions | ynab_list_transactions succeeds with since_date, until_date and a small limit |
+| Context | data_mode live, source ynab, selected currency and retrieval time |
+| Boundaries | Unselected/malformed plan and invalid window deny; no writes |
+| Revocation | Disconnect invalidates both clients; reconnect and restore selection |
+| Restart | Endpoint/owner state survives reviewed restart; stale grants deny |
 
-Use MCP Inspector to exercise protocol-level listing/calls. In Codex and ChatGPT, inspect actual tool-call details; do not count a plausible natural-language answer as evidence. After these pass, change to `DATA_MODE=live`, provide the YNAB secret and budget allowlist through Railway, redeploy, and repeat a narrow read test in each client. Compare its result with YNAB yourself. Keep the fixture tests for repeatable regression checks.
+Transaction windows are inclusive, at most 90 days, with limit at most 100.
+Pending items are excluded and splits remain nested. There is no pagination or
+complete-history guarantee. If truncated, narrow the window. Do not infer complete
+spending totals from limited results. Preserve exact integer milliunits.
 
-## Reconnect without redeploying
+Use synthetic tests for forged/expired tokens, races and adversarial inputs.
+Label these separately from actual client observations. An SDK smoke or plausible
+natural-language answer is insufficient. State unobserved long-duration refresh
+behavior explicitly.
 
-**New computer:** install/sign into Codex, add the same endpoint and public client ID, verify that machine's callback, and log into Auth0 again. Recreate local configuration rather than copying token caches. The Railway service, stored YNAB OAuth grant and ChatGPT plugin do not need redeployment solely because you changed computers.
+## Reconnect and recover
 
-**New ChatGPT device:** use the same account/workspace, locate the installed plugin, and reconnect if prompted. A different account/workspace is a separate connection and may lack permission. Never widen `AUTH_ALLOWED_SUBJECT` merely to clear an authorization error.
-
-**New server release:** keep the public URL, issuer and audience stable; redeploy, run smoke tests, and refresh changed client metadata. An endpoint/issuer change is a migration: update registrations, metadata, audience and both clients together, then revoke obsolete credentials.
-
-## Diagnose in this order
+- Another computer: add the same endpoint/native ID and use explicit-scope login.
+  Do not recreate provider resources or copy tokens. A second-machine test remains
+  unverified until actually observed.
+- Another ChatGPT device: use the same account/workspace and installed plugin;
+  reconnect if requested. Do not widen owner access to clear an error.
+- Disconnect: use /connection. This removes usable service grants and plan
+  selection. Reconnect through OAuth and select plans again. Revoke upstream
+  application access separately in YNAB when retiring it.
+- New release: retain issuer/resource/keys/volume, reviewed PR delivery and hosted
+  checks. Refresh client metadata after tool changes.
 
 | Symptom | First check |
 |---|---|
-| Custom MCP control missing | Account/workspace eligibility and security policy, before infrastructure changes |
-| Timeout/502 | Railway process health, HTTPS URL, `/mcp` path and transport |
-| Discovery/PKCE error | Resource metadata and Auth0's actual discovery document |
-| Callback mismatch | Exact displayed URI, scheme, host, path and loopback port |
-| `invalid_client` | Correct dedicated registration, secret/method, credential expiry or accidental CIMD selection |
-| Login succeeds; MCP returns 401/403 | Verified issuer/audience, `ynab:read`, allowed subject and resource compatibility |
-| MCP succeeds; YNAB fails | Server-side OAuth grant/refresh state, budget allowlist and upstream status; do not rotate client auth blindly |
-| Old/missing tools | Deployment SHA, metadata refresh and a new conversation |
+| Timeout/502/404 | Trial stop state, healthy deployment and exact endpoint |
+| Rejected Codex auth | Supported explicit scopes; exactly one resource parameter |
+| Callback mismatch | Actual discovered web callback or generated native loopback path |
+| invalid_client | Registered client, secret and token method |
+| Login works; reads deny | Owner binding, selected plans, family/generation and scope |
+| YNAB read fails | Upstream grant/refresh, response limits and safe error code |
+| Missing tools | Deployed SHA and client refresh/new session |
 
-Save only redacted error codes, correlation IDs and deployment references. Tokens do not belong in troubleshooting screenshots. Finish this chapter only when both clients pass the matrix and the Jira issue links to that evidence.
+Keep safe error codes only. Never weaken authentication, restore an old token
+database or rotate credentials blindly to clear a failed check.
