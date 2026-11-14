@@ -1,0 +1,21 @@
+ynab-mcp-sdlc-guide/evidence/ynab12-spending-view.md
+  s_eb80e8fdbdac14::t_a37da4285f9174 5-10,48,98-100,102-111
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_a37da4285f9174 3,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9acef13174fbd8f9819869c09458a4eff05f2818",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
