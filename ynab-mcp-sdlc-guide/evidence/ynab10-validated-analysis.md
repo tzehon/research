@@ -2,7 +2,7 @@
 
 ## Current state — 14 November 2026
 
-PR #15 is rebase-delivered at `2eb3dacfee0316f528fa5e47528b8d204927bdd9`, with all three patches and final tree equivalent to reviewed `990c48f908d3742f07016df8068045e75652275c`. Final native code/security reviews, PR/main CI, Jira navigation and branch cleanup pass. Exact-source deployment is SUCCESS, live health is OK and previous instance is removed. Documentation-only AGENTS.md cleanup PR #16 is in review; independent Jira closure remains pending.
+PR #15 is rebase-delivered at `2eb3dacfee0316f528fa5e47528b8d204927bdd9`, with all three patches and final tree equivalent to reviewed `990c48f908d3742f07016df8068045e75652275c`. Final native code/security reviews, PR/main CI, Jira navigation and branch cleanup pass. Exact-source deployment is SUCCESS, live health is OK and previous instance is removed. Documentation-only AGENTS.md cleanup PR #16 is reviewed/rebase-delivered at `0e9fe7b080763f58ae8d3b1ea4dd8662bcee841c`, equivalent to reviewed `1ede10d496b52ce4dcfe56a9ec89448fd94b4e4b`; final PR/main CI and branch cleanup pass. Only AGENTS.md differs from the deployed runtime, so no runtime redeployment was needed. Independent Jira read-back confirms Done/category done, Resolution Done with ID and populated resolution date. The complete project mismatch audit is empty.
 
 ## Enforced behavior
 
