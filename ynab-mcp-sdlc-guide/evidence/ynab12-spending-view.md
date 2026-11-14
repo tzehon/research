@@ -38,8 +38,9 @@ provider or credential access occurs. Paths/captures stay private.
 | Rebase delivery | Both patch IDs/final tree equal reviewed source; native Jira links verified; feature branches removed |
 | Deployment | Exact delivered source succeeds; previous instance removed; 22 configuration/credential hashes unchanged; bounded sensitive-value log scan clean |
 | Actual hosted report | Complete six-month result and all financial facts match private baseline; unselected test identifier denied |
-| ChatGPT web / Codex desktop charts | Metadata refresh invoked; existing web conversation still shows text only. Fresh-context and Desktop checks pending |
-| Claude web / native Desktop charts | Pending actual view or supported private-preview verification |
+| ChatGPT web charts | Fresh context after metadata refresh renders all three original SVGs; every monthly/category/comparison row and accessible label/amount matches actual reconciled facts; canonical answer exact; comparison scroll reaches bottom |
+| Codex desktop charts | Owner visual check requested: computer-use policy blocks automating Codex itself; do not infer desktop acceptance from web |
+| Claude web / native Desktop charts | Fresh web call blocked by subscription usage exhaustion until 22:10 Singapore; optional owner-operated included reset requested; no paid usage/bypass |
 
 The Code visual check is owner-observed. Browser automation rejected the local
 file URL; no alternate serving or tunnelling workaround was used. Synthetic
@@ -52,3 +53,10 @@ capture/export and connector-specific reauthentication. Keep research private.
 Only mark the issue Done after the required actual client checks and independent
 Jira status/category/resolution/date plus full project consistency audit pass.
 The separately recorded historical hosted qualification gap remains open.
+
+A stale existing ChatGPT conversation returned text only. The fresh plugin context
+loaded the standard view successfully, without a server change or compatibility
+workaround. The automatic comparison initially expected a full date in the monthly
+label; inspection confirmed the intended YYYY-MM display, and the corrected
+comparison preserved the explicit full period shown on the chart. This was a
+verification-script expectation correction, not a financial adjustment.
