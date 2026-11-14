@@ -13,10 +13,12 @@ fixed official callback, strict Post authentication and isolation from the exist
 native/OpenAI profiles. Meaningful synthetic configuration and HTTP regressions
 cover malformed/partial/reused credentials, cross-client code/refresh rejection,
 existing Basic/Post compatibility, rotation and unchanged seven-tool behavior.
-Full verification and final-head native reviews remain required.
+339 full-suite tests, auth fixture/integrated start/dev smokes, hosted smoke and
+container checks pass. PR #17 at `006f738` is published; final-head native
+code/security reviews and CI are running.
 
 New Claude credentials are generated only into a protected private file; owner
-1Password custody confirmation remains pending. No runtime injection or release
+confirmed 1Password custody (not independently restored/compared). No runtime injection or release
 has occurred. Research contains no credential or financial contents.
 
 ## Required actual acceptance
@@ -35,3 +37,7 @@ OpenAI shared access. Do not mark Done until all required evidence is complete.
 
 References: [Claude connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 and [Code account connectors](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claudeai).
+
+YNAB-12 owns the subsequent visible-chart delivery across OpenAI and Claude
+surfaces. This connection slice must still record actual rendering limits rather
+than claim raw SVG strings are visible charts.
