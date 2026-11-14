@@ -40,7 +40,7 @@ provider or credential access occurs. Paths/captures stay private.
 | Actual hosted report | Complete six-month result and all financial facts match private baseline; unselected test identifier denied |
 | ChatGPT web charts | Fresh context after metadata refresh renders all three original SVGs; every monthly/category/comparison row and accessible label/amount matches actual reconciled facts; canonical answer exact; comparison scroll reaches bottom |
 | Codex desktop MCP view | Owner explicitly confirms all three render correctly; separate native-visual preference recorded below |
-| Claude web / native Desktop charts | Owner applied included reset; native web view passes exact facts/digest/table/bar geometry checks. Desktop loaded the native view and category selection worked; remaining checks await Mac unlock |
+| Claude web / native Desktop charts | Owner applied included reset; native web view passes exact facts/digest/table/bar geometry checks. Desktop independently selects all three views; exact values/full labels/digest and scrolling/readability verified after owner unlock |
 
 The Code visual check is owner-observed. Browser automation rejected the local
 file URL; no alternate serving or tunnelling workaround was used. Synthetic
@@ -74,12 +74,24 @@ fallbacks; terminal inline graphics are not claimed.
 PR #19 changes only server/tool guidance and operator docs. All 362 tests and
 required smoke/container checks pass on `32c8737`; native final-head code review
 and explicit security receipt are clean. Initial title formatting failed metadata
-validation; corrected title passes. Latest CI/rebase/release remain pending.
+validation; corrected title passes. Final metadata-edit CI and delivered-main CI pass. Reviewed head `32c8737`
+rebase-delivered/deployed as `31a38ec`; patch/tree equivalence, native Jira
+links and branch cleanup verified. Exact source rollout succeeds, predecessor
+removed, all 22 runtime hashes preserved, bounded sensitive-value log probes
+clean, health/discovery/read/denial pass. Fresh financial facts match the private
+independent baseline. Existing plugin metadata refreshed; old conversations can
+retain old descriptions, so use a fresh context.
 
 Claude web's native view contains exact checked facts: safe literal parsing
 without executing artifact code reconstructs the report digest; all rows in
 three tables and all bar positions/widths/full labels match private reconciled
-evidence. Desktop's native view is observed but remaining checks pause at the
-locked Mac. A native Codex fragment copies three complete chart configs from the
+evidence. Desktop independently selects all three native views after owner unlock;
+all accessible exact values/full labels/digest match, and scrolling/readability
+are verified. A native Codex fragment copies three complete chart configs from the
 same checked report; offline data/schema/syntax checks pass, rendering is not
 claimed until observed. Financial captures and artifacts stay outside Git.
+
+The only remaining amendment check is owner observation of the newly delivered
+native Codex Visualize fragment. The earlier owner confirmation covers the MCP
+view and is not substituted for this new native renderer. Keep Ready to release
+until that result is observed, then perform the independent closure audit.
