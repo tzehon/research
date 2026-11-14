@@ -1,0 +1,16 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  h_60534644ebf874 3,564-565
+ynab-mcp-sdlc-guide/evidence/ynab12-spending-view.md
+  h_60534644ebf874 43,77-83,88-90,93-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e43e6cfe83c191acf8eeef070104fb1c5b395f7d",
+  "prompts": {},
+  "humans": {
+    "h_60534644ebf874": {
+      "author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
