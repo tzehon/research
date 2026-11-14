@@ -2,24 +2,25 @@
 
 ## Current state — 14 November 2026
 
-In Progress. Intent/spec-r1/ac-r1/plan-r1 approved under standing delegation;
-full Jira field snapshot independently downloaded and byte/hash compared.
-Claude web/Desktop show the existing Pro account, and normal credential-store
-verification confirms Claude Code subscription login. The unsaved web connector
-form discovers OAuth and the own-client option. No connector is saved yet.
+Ready to release; actual client acceptance pending. PR #17 is reviewed and
+rebase-delivered at `dff47a458aa96a66dba3c83ed25eb0b7841a50c2`, equivalent to
+reviewed `2de53ab0f4f47715a400008c822f4f2a4a8cbb86`. Both native reviews, final
+PR/main CI, 339 tests and all required mode/container gates pass. Intent/spec/AC/Plan
+are delegated-approved against a verified full-field Jira attachment.
 
-Local implementation adds an optional separate confidential Claude profile with
-fixed official callback, strict Post authentication and isolation from the existing
-native/OpenAI profiles. Meaningful synthetic configuration and HTTP regressions
-cover malformed/partial/reused credentials, cross-client code/refresh rejection,
-existing Basic/Post compatibility, rotation and unchanged seven-tool behavior.
-339 full-suite tests, auth fixture/integrated start/dev smokes, hosted smoke and
-container checks pass. PR #17 at `006f738` is published; final-head native
-code/security reviews and CI are running.
+The exact clean source archive is deployed successfully on the existing service;
+prior instance removed. Health and corrected OAuth discovery pass. Only the new
+Claude client pair and source revision changed; unrelated runtime hashes match.
+Bounded logs contain no known credential/financial identifier matches. Existing
+shared OpenAI listing/complete monthly analysis still work without reauthorization;
+financial values and canonical answer match private baseline. An unselected test
+identifier is denied. Fresh capture timestamps/digest are expected to differ.
 
-New Claude credentials are generated only into a protected private file; owner
-confirmed 1Password custody (not independently restored/compared). No runtime injection or release
-has occurred. Research contains no credential or financial contents.
+Owner confirmed independent Claude credentials saved in 1Password. Private local
+file and release records stay outside Git; no independent vault restore claimed.
+Claude Code subscription login is verified. The prepared web connector form is
+handed over for human private credential entry and consent. No actual Claude MCP
+client acceptance is claimed yet.
 
 ## Required actual acceptance
 
@@ -51,5 +52,4 @@ and PR CI pass without findings posted. All 339 tests and mode/container gates
 pass. A failing-before/passing-after HTTP regression corrects discovery's
 unsupported OpenID advertisement and missing read scope. Native Jira lists the
 merged PR and all delivered commits; commit-to-PR-to-Jira return paths verified.
-Remote/local branches removed and clean main synchronized. Delivered-main CI is
-running; exact clean 152-file release archive is byte-verified but not deployed.
+Remote/local branches removed and clean main synchronized. Delivered-main CI passes; the exact clean 152-file release archive was byte-verified and deployed.
