@@ -1,0 +1,16 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  h_60534644ebf874 3,554-555
+ynab-mcp-sdlc-guide/evidence/ynab11-claude-clients.md
+  h_60534644ebf874 44-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a45728d4285f302a072b512277b73359848bf78e",
+  "prompts": {},
+  "humans": {
+    "h_60534644ebf874": {
+      "author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
