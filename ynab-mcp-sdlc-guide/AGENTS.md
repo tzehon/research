@@ -13,7 +13,7 @@ private and do not resume the abandoned GitHub removal request.
 
 Follow the research repository instructions and preserve the active handoff in
 PROGRESS.md. Jira owns requirements and owner approvals. Keep actual site URLs,
-attachment/comment IDs, credentials and financial data out of this public guide.
+attachment/comment IDs, credentials and financial data out of this publication-safe guide.
 
 When executing this guide, completion requires independent Jira read-back after
 any Done transition: status Done in category `done`, resolution Done with an ID,
@@ -27,13 +27,16 @@ check the audit before relying on earlier Done claims. Preserve approved issue
 fields. Record live verification in Jira evidence and generic outcomes in
 PROGRESS.md. This audit does not grant authority to close unrelated work.
 
-Application changes still require feature branches/PRs and a separate owner
-merge decision. Do not overwrite the application's AGENTS.md with the template.
+Application changes require feature branches/PRs, final-head reviews/checks,
+rebase merge and verified branch cleanup. Standing owner delegation permits
+recording the concrete merge/release decisions on their behalf; do not impose
+a new personal approval wait for already-authorized scope. Do not overwrite
+the application's AGENTS.md with the template.
 
 ## Private provider evidence
 
 Keep provider investigation details, reproduction scripts and correspondence in
-the private release records/Jira, outside this public repository. Public progress
+the private release records/Jira, outside this publication-safe guide. Public progress
 should state only generic qualification status and next approval gates. Do not
 restore the removed diagnostics from older clones or Git history. After the
 publication cleanup, re-clone stale checkouts; do not merge or push the old main
@@ -41,5 +44,5 @@ lineage. The unresolved hosted acceptance gap remains open.
 
 Research is private by owner decision following this cleanup. Do not restore
 public visibility without an explicit owner decision and review of retained
-GitHub objects/caches. The registered service/privacy pages previously hosted
-here need an approved public replacement before live enrollment.
+GitHub objects/caches. The registered service/privacy pages now use the public application repository
+and hosted service. Preserve those approved locations.

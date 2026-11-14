@@ -35,3 +35,9 @@ All financial contents, identifiers, source comparisons and execution transcript
 The server controls its returned calculations, answer and chart artifacts. It cannot force arbitrary client prose to comply or guarantee that every client renders SVG. A client unable to render an artifact must disclose that limitation rather than invent a replacement. Shared-plugin availability alone does not establish connection reuse; native credentials must not mask a failed shared connection. A fresh-account or second-machine setup remains distinct from existing-account reuse.
 
 Hosting remains the existing service on free credits only. Preserve the older incomplete hosted qualification gap, volume/keys, owner restrictions and source disconnection. No paid upgrade is authorized.
+
+## Final follow-up verification
+
+Both merged-description CI runs initially lacked the deleted original PR head. Temporarily restoring only the exact reviewed refs allowed the unchanged metadata checks to pass; both latest runs are successful. The temporary refs were then deleted and remote absence independently verified. No source or check was weakened. Use PR comments for post-cleanup completion evidence; retain the existing bounded recovery procedure for necessary body edits.
+
+The current Codex Desktop chat also directly called the shared plugin: complete live analysis matched the private evidence, and an unselected plan was denied. This supplements the isolated CLI and web checks; no additional authorization or native credentials were used.
