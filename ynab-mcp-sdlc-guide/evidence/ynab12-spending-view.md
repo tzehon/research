@@ -2,6 +2,12 @@
 
 ## Current state
 
+**Done — 15 November 2026.** The owner confirms all three new native Codex
+Visualize views display correctly, completing the final acceptance check.
+Independent Jira read-back verifies Done/category `done`, Resolution Done with
+an ID and a populated completion date. The complete project consistency audit
+has zero mismatches. The separate historical hosted qualification gap remains open.
+
 [PR #18](https://github.com/tzehon/ynab-mcp/pull/18) was reviewed at
 `5bac1b81b3312679277e20e08fb805fd72cde5e9`, rebase-delivered through
 `e3961b707ca776c8d5c865555e2a57e9bf2c4722`, and deployed successfully. Jira owns approved intent, Spec/AC and
@@ -39,6 +45,7 @@ provider or credential access occurs. Paths/captures stay private.
 | Deployment | Exact delivered source succeeds; previous instance removed; 22 configuration/credential hashes unchanged; bounded sensitive-value log scan clean |
 | Actual hosted report | Complete six-month result and all financial facts match private baseline; unselected test identifier denied |
 | ChatGPT web charts | Fresh context after metadata refresh renders all three original SVGs; every monthly/category/comparison row and accessible label/amount matches actual reconciled facts; canonical answer exact; comparison scroll reaches bottom |
+| Native Codex Visualize | Owner confirms all three newly delivered views display correctly on 15 November; prior exact actual-report data/schema/syntax checks pass |
 | Codex desktop MCP view | Owner explicitly confirms all three render correctly; separate native-visual preference recorded below |
 | Claude web / native Desktop charts | Owner applied included reset; native web view passes exact facts/digest/table/bar geometry checks. Desktop independently selects all three views; exact values/full labels/digest and scrolling/readability verified after owner unlock |
 
@@ -88,10 +95,17 @@ three tables and all bar positions/widths/full labels match private reconciled
 evidence. Desktop independently selects all three native views after owner unlock;
 all accessible exact values/full labels/digest match, and scrolling/readability
 are verified. A native Codex fragment copies three complete chart configs from the
-same checked report; offline data/schema/syntax checks pass, rendering is not
-claimed until observed. Financial captures and artifacts stay outside Git.
+same checked report; offline data/schema/syntax checks pass. On 15 November,
+the owner independently confirms all three native views display correctly.
+Financial captures and artifacts stay outside Git.
 
-The only remaining amendment check is owner observation of the newly delivered
-native Codex Visualize fragment. The earlier owner confirmation covers the MCP
-view and is not substituted for this new native renderer. Keep Ready to release
-until that result is observed, then perform the independent closure audit.
+The native-presentation amendment is accepted. The final owner confirmation
+covers the newly delivered native Codex Visualize fragment, separately from the
+earlier MCP-view confirmation. Computer use did not inspect the Codex window;
+rendering acceptance is owner-observed and paired with automated correspondence
+to the actual reconciled report. On the owner's explicit instruction, YNAB-12
+was transitioned to Done. A separate full issue read verified status Done, category
+`done`, Resolution Done with an ID and a populated completion date on 15 November.
+Complete pre- and post-transition consistency audits found zero mismatches.
+No additional deployment, financial calculation or live-data read was required
+to record this acceptance; earlier evidence and limitations remain preserved.
