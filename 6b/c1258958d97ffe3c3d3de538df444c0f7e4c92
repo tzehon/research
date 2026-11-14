@@ -1,0 +1,22 @@
+ynab-mcp-sdlc-guide/evidence/ynab11-claude-clients.md
+  s_eb80e8fdbdac14::t_6021ddc437479e 5-7,23-29,31,33,35-37,39-65
+  s_eb80e8fdbdac14::t_da756ddc5a1fc4 66
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_6021ddc437479e 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6bc1258958d97ffe3c3d3de538df444c0f7e4c92",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
