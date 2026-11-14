@@ -39,8 +39,8 @@ provider or credential access occurs. Paths/captures stay private.
 | Deployment | Exact delivered source succeeds; previous instance removed; 22 configuration/credential hashes unchanged; bounded sensitive-value log scan clean |
 | Actual hosted report | Complete six-month result and all financial facts match private baseline; unselected test identifier denied |
 | ChatGPT web charts | Fresh context after metadata refresh renders all three original SVGs; every monthly/category/comparison row and accessible label/amount matches actual reconciled facts; canonical answer exact; comparison scroll reaches bottom |
-| Codex desktop charts | Owner visual check requested: computer-use policy blocks automating Codex itself; do not infer desktop acceptance from web |
-| Claude web / native Desktop charts | Fresh web call blocked by subscription usage exhaustion until 22:10 Singapore; optional owner-operated included reset requested; no paid usage/bypass |
+| Codex desktop MCP view | Owner explicitly confirms all three render correctly; separate native-visual preference recorded below |
+| Claude web / native Desktop charts | Owner applied included reset; native web view passes exact facts/digest/table/bar geometry checks. Desktop loaded the native view and category selection worked; remaining checks await Mac unlock |
 
 The Code visual check is owner-observed. Browser automation rejected the local
 file URL; no alternate serving or tunnelling workaround was used. Synthetic
@@ -60,3 +60,26 @@ workaround. The automatic comparison initially expected a full date in the month
 label; inspection confirmed the intended YYYY-MM display, and the corrected
 comparison preserved the explicit full period shown on the chart. This was a
 verification-script expectation correction, not a financial adjustment.
+
+## Native presentation amendment
+
+The owner prefers native Codex/Claude visualization. The appended Jira amendment
+allows native layouts from the exact complete report facts, preserving all
+requested rows, signed milliunits, dates/currency, comparison direction/deltas,
+credits/provisional notices and evidence provenance. It prohibits independent
+spending/comparison calculations, raw-activity fallback, invented values and
+public financial artifacts. The MCP App, SVGs and protected Code preview remain
+fallbacks; terminal inline graphics are not claimed.
+
+PR #19 changes only server/tool guidance and operator docs. All 362 tests and
+required smoke/container checks pass on `32c8737`; native final-head code review
+and explicit security receipt are clean. Initial title formatting failed metadata
+validation; corrected title passes. Latest CI/rebase/release remain pending.
+
+Claude web's native view contains exact checked facts: safe literal parsing
+without executing artifact code reconstructs the report digest; all rows in
+three tables and all bar positions/widths/full labels match private reconciled
+evidence. Desktop's native view is observed but remaining checks pause at the
+locked Mac. A native Codex fragment copies three complete chart configs from the
+same checked report; offline data/schema/syntax checks pass, rendering is not
+claimed until observed. Financial captures and artifacts stay outside Git.
