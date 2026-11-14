@@ -36,7 +36,48 @@ private release register/1Password. Never copy token caches between machines.
 | Owner | Verified YNAB UUID, never inferred from email |
 | Data | Live after confirmation; local fixture modes remain synthetic |
 
-## Connect Codex on this or another machine
+## Preferred: one shared plugin in ChatGPT and Codex
+
+Use **MCP Tools for YNAB** from the plugin picker (`@`) in both products under the
+same account/workspace. The plugin entry is the connector; a similarly named
+Chrome tab entry only attaches browser context.
+
+1. If the plugin is already connected, reuse it. Do not create a duplicate custom
+   server or add a separate native `ynab` server just to use Codex.
+2. If setting up the shared plugin for the first time, follow **Connect ChatGPT**
+   below, complete YNAB consent and choose plans once, then select that same plugin
+   in Codex. Verify actual reuse before assuming another account/workspace works.
+3. After a tool-changing release, use the plugin settings' **Refresh tools**, then
+   start a fresh chat if the old session still has the previous catalog. Expect
+   seven read-only tools, including `ynab_get_spending_analysis`.
+4. Ask naturally for a bounded period, for example “Show my spending for the last
+   six complete months, by category.” Verify the analysis tool was called. Its
+   canonical answer, facts and SVGs come from the same reconciled dataset. If the
+   client cannot render the SVG, it must disclose that rather than fabricate a
+   chart. Raw budget activity is not spending.
+5. Check selected-plan access and unselected-plan denial through this route. Do
+   not use native MCP credentials as evidence that the shared plugin works.
+
+On 14 November 2026, the installed web plugin and a fresh Codex session using the
+shared app bridge both passed actual six-month analysis and denial without a new
+YNAB authorization. Their values matched independent private transaction evidence.
+The web client could not render returned SVGs inline and disclosed the limitation;
+the returned SVG artifacts were separately rendered and checked privately. This
+proves existing-account reuse, not an unobserved fresh-account or second-machine
+onboarding flow.
+
+After those checks, the owner-authorized duplicate native `ynab` configuration and
+its local OAuth credentials were removed. A fresh normal-config Codex session
+still passed shared-plugin analysis; native `ynab` was absent and unrelated Codex
+settings were unchanged. Hosted native-client support and other clients/grants
+were preserved. Existing chats can retain an old tool catalog until refreshed.
+
+## Optional native Codex connection
+
+Use this only when a separately configured native connection is explicitly wanted,
+or for native-protocol qualification. It is not the owner's everyday route and is
+no longer configured on the checked machine.
+
 
 Observed with CLI 0.163.0 on 13 November 2026. Check installed
 `codex mcp add --help` and `codex mcp login --help` on other versions.
@@ -107,7 +148,7 @@ errors, especially when revoked credentials prevent initialization.
 6. Review the custom-server warning, create the plugin and complete web-client/
    YNAB consent. This grants access to selected plans; perform human consent when
    the browser requires it.
-7. Inspect the five tools, select the plugin in a conversation and run the matrix
+7. Inspect the seven tools, select the plugin in a conversation and run the matrix
    below. A saved form or installed plugin alone does not establish usable reads.
 
 ## Acceptance evidence
@@ -119,25 +160,28 @@ returned data; that is distinct from the server's storage/logging boundary.
 
 | Check | Required observation |
 |---|---|
-| Discovery | Exactly five intended read-only tools; no write tools |
+| Discovery | Exactly seven intended read-only tools; no write tools |
 | Selection | ynab_list_plans returns selected metadata and live context |
 | Accounts | ynab_list_accounts succeeds for a selected plan |
 | Categories | ynab_list_categories returns metadata only |
 | Month | ynab_get_month succeeds with an explicit YYYY-MM-01 month |
 | Transactions | ynab_list_transactions succeeds with since_date, until_date and a small limit |
+| Spending | ynab_get_spending_analysis returns complete reconciled period facts, canonical answer and charts; failure has no partial totals |
+| Source inspection | ynab_get_spending_report returns matched monthly evidence; raw activity is not spending |
 | Context | data_mode live, source ynab, selected currency and retrieval time |
 | Boundaries | Unselected/malformed plan and invalid window deny; no writes |
 | Revocation | Disconnect invalidates both clients; reconnect and restore selection |
 | Restart | Endpoint/owner state survives reviewed restart; stale grants deny |
 
 Transaction windows are inclusive, at most 90 days, with limit at most 100.
-`ynab_list_plans` returns live mode and selected plan metadata; the four data
-tools additionally return source and retrieval-time context. Verify read scope
+`ynab_list_plans` returns live mode and selected plan metadata; data tools
+additionally return source and retrieval-time context. Verify read scope
 in protected-resource metadata; authorization-server metadata describes its
 own scopes separately.
-Pending items are excluded and splits remain nested. There is no pagination or
-complete-history guarantee. If truncated, narrow the window. Do not infer complete
-spending totals from limited results. Preserve exact integer milliunits.
+Pending items are excluded and splits remain nested. Follow transaction next_cursor
+until null, restarting on STALE_CURSOR; the upstream window is still bounded, not
+an unbounded-history guarantee. Do not infer spending totals from limited results.
+Use the reconciled analysis and preserve exact integer milliunits.
 
 Use synthetic tests for forged/expired tokens, races and adversarial inputs.
 Label these separately from actual client observations. An SDK smoke or plausible
@@ -146,9 +190,9 @@ behavior explicitly.
 
 ## Reconnect and recover
 
-- Another computer: add the same endpoint/native ID and use explicit-scope login.
-  Do not recreate provider resources or copy tokens. A second-machine test remains
-  unverified until actually observed.
+- Another computer: sign in to the same account/workspace and reuse the shared
+  plugin first. Do not recreate resources, copy tokens or add native configuration
+  by default. A second-machine test remains unverified until actually observed.
 - Another ChatGPT device: use the same account/workspace and installed plugin;
   reconnect if requested. Do not widen owner access to clear an error.
 - Disconnect: use /connection. This removes usable service grants and plan
@@ -156,7 +200,7 @@ behavior explicitly.
   application access separately in YNAB when retiring it.
 - ChatGPT reconnect: Settings → Plugins → MCP Tools for YNAB → the existing
   account's Actions → Reconnect. Preserve the same account and permissions.
-- Codex reconnect: repeat `codex mcp login ynab --scopes ynab:read,offline_access`.
+- Optional native Codex reconnect (only if separately configured): repeat `codex mcp login ynab --scopes ynab:read,offline_access`.
   A revoked refresh credential can fail during MCP initialization before tools
   load. Successful login and a fresh actual tool call establish recovery.
 - New release: retain issuer/resource/keys/volume, reviewed PR delivery and hosted
