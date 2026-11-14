@@ -41,3 +41,15 @@ and [Code account connectors](https://code.claude.com/docs/en/mcp#use-mcp-server
 YNAB-12 owns the subsequent visible-chart delivery across OpenAI and Claude
 surfaces. This connection slice must still record actual rendering limits rather
 than claim raw SVG strings are visible charts.
+
+## Reviewed delivery
+
+PR #17 is rebase-delivered at `dff47a458aa96a66dba3c83ed25eb0b7841a50c2`,
+with all three patches and final tree equal to reviewed
+`2de53ab0f4f47715a400008c822f4f2a4a8cbb86`. Final native code/security reviews
+and PR CI pass without findings posted. All 339 tests and mode/container gates
+pass. A failing-before/passing-after HTTP regression corrects discovery's
+unsupported OpenID advertisement and missing read scope. Native Jira lists the
+merged PR and all delivered commits; commit-to-PR-to-Jira return paths verified.
+Remote/local branches removed and clean main synchronized. Delivered-main CI is
+running; exact clean 152-file release archive is byte-verified but not deployed.
