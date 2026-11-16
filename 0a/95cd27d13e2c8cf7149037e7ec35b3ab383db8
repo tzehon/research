@@ -1,0 +1,16 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  h_60534644ebf874 3-5
+ynab-mcp-sdlc-guide/evidence/ynab16-autofix-showcase.md
+  h_60534644ebf874 3,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a95cd27d13e2c8cf7149037e7ec35b3ab383db8",
+  "prompts": {},
+  "humans": {
+    "h_60534644ebf874": {
+      "author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
