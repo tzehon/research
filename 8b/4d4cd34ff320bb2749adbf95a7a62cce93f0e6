@@ -1,0 +1,21 @@
+ynab-mcp-sdlc-guide/PROGRESS.md
+  s_eb80e8fdbdac14::t_b347dfaa75666f 3
+ynab-mcp-sdlc-guide/evidence/ynab16-autofix-showcase.md
+  s_eb80e8fdbdac14::t_cdd4fbd61dfd56 3,5,7-13,15,17,19,21-28,30,32,34-35,37,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b4d4cd34ff320bb2749adbf95a7a62cce93f0e6",
+  "prompts": {},
+  "sessions": {
+    "s_eb80e8fdbdac14": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae32-3893-78c3-b1ad-2f0098050853",
+        "model": "unknown"
+      },
+      "human_author": "tze hon <915365+tzehon@users.noreply.github.com>"
+    }
+  }
+}
