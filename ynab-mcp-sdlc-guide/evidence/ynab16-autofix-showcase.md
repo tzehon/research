@@ -1,6 +1,6 @@
 # Followable autofix showcase
 
-Start with the [walkthrough comment on source PR #27](https://github.com/tzehon/ynab-mcp/pull/27#issuecomment-6907481389). Both demonstration PRs and their remote branches remain open for inspection. Never merge this demonstration into main.
+Start with the [walkthrough comment on source PR #27](https://github.com/tzehon/ynab-mcp/pull/27#issuecomment-6907481389). The owner subsequently requested a durable archive: both demonstration PRs are now closed without merging; remote branches and named tags remain for inspection. See [archive/repeatable command PR #29](https://github.com/tzehon/ynab-mcp/pull/29). Never merge this demonstration into main.
 
 ## Click through the actual flow
 
@@ -34,6 +34,6 @@ Retained remote branches:
 - `YNAB-16-showcase-addition`
 - `YNAB-16-autofix-827bdf0a31a2b4de4daf917dbd838da32da718d0`
 
-When inspection is finished, close repair #28, close source #27, then delete both branches without merging. Retention is the owner's explicit showcase exception to ordinary implementation-branch cleanup. The local checkout is clean main.
+Under the updated owner instruction, repair #28 and source #27 were closed without merging; both remote branches are retained. Tags `demo/autofix-2026-11-16-broken` and `demo/autofix-2026-11-16-repaired` preserve the original commits. Do not delete or move these reference artifacts. The local checkout is clean main.
 
 All demo data is invented. No demo code entered main or was deployed. Runtime, credentials and billing are unchanged; existing API usage was authorized, no new project spending limit requested, and no payment, credit purchase or autorecharge setting changed. The separately recorded hosted qualification gap remains unchanged.
