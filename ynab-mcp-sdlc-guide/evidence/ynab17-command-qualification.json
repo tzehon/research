@@ -1,0 +1,680 @@
+{
+  "scope": "Actual qualification of the delivered repeatable command; not the original archived example. Captured before disposable branch cleanup.",
+  "command": "npm run demo:autofix -- --approval-pr 29 --publish",
+  "implementation": "b9a7c6e36b183983911b1af364951e13eec6714a",
+  "source_pr": 30,
+  "source_sha": "bc24acd9a2cad88d631c413d3d1e74ef3e032099",
+  "failure_run": 43822099585,
+  "failure_counts": {
+    "tests": 397,
+    "pass": 396,
+    "fail": 1
+  },
+  "repair": {
+    "baseRefName": "YNAB-17-showcase-bb7e3aef34c326f71acad4bd",
+    "headRefName": "YNAB-17-autofix-bc24acd9a2cad88d631c413d3d1e74ef3e032099",
+    "headRefOid": "babe190220413de4eadcc6737c8c0c25da6ef44e",
+    "isDraft": true,
+    "number": 31,
+    "state": "OPEN",
+    "title": "YNAB-17: Autofix for #30 \u2014 validated repair"
+  },
+  "autofix": {
+    "conclusion": "success",
+    "createdAt": "2026-11-16T07:14:24Z",
+    "databaseId": 43822382538,
+    "displayTitle": "Autofix \u00b7 YNAB-17-showcase-bb7e3aef34c326f71acad4bd \u00b7 CI #154",
+    "headSha": "b9a7c6e36b183983911b1af364951e13eec6714a",
+    "jobs": [
+      {
+        "completedAt": "2026-11-16T07:14:37Z",
+        "conclusion": "success",
+        "databaseId": 133148214191,
+        "name": "admit",
+        "startedAt": "2026-11-16T07:14:26Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:14:27Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:14:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:28Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:14:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:33Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:14:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:35Z",
+            "conclusion": "success",
+            "name": "Claim one eligible source SHA",
+            "number": 4,
+            "startedAt": "2026-11-16T07:14:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:35Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 7,
+            "startedAt": "2026-11-16T07:14:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 8,
+            "startedAt": "2026-11-16T07:14:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:36Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-11-16T07:14:36Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538/job/133148214191"
+      },
+      {
+        "completedAt": "2026-11-16T07:17:04Z",
+        "conclusion": "success",
+        "databaseId": 133148298961,
+        "name": "generate",
+        "startedAt": "2026-11-16T07:14:39Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:14:43Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:14:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:47Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:14:43Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:48Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:14:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:51Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 4,
+            "startedAt": "2026-11-16T07:14:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:53Z",
+            "conclusion": "success",
+            "name": "Prepare dependencies without model credentials",
+            "number": 5,
+            "startedAt": "2026-11-16T07:14:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:14:53Z",
+            "conclusion": "success",
+            "name": "Protect trusted controller",
+            "number": 6,
+            "startedAt": "2026-11-16T07:14:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:01Z",
+            "conclusion": "success",
+            "name": "Propose a minimal source or test repair",
+            "number": 7,
+            "startedAt": "2026-11-16T07:14:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:01Z",
+            "conclusion": "success",
+            "name": "Export bounded patch only",
+            "number": 8,
+            "startedAt": "2026-11-16T07:17:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:02Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "number": 9,
+            "startedAt": "2026-11-16T07:17:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:02Z",
+            "conclusion": "success",
+            "name": "Post Propose a minimal source or test repair",
+            "number": 15,
+            "startedAt": "2026-11-16T07:17:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:02Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 16,
+            "startedAt": "2026-11-16T07:17:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:02Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 17,
+            "startedAt": "2026-11-16T07:17:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:02Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-11-16T07:17:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-11-16T07:17:02Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538/job/133148298961"
+      },
+      {
+        "completedAt": "2026-11-16T07:19:17Z",
+        "conclusion": "success",
+        "databaseId": 133149272273,
+        "name": "validate",
+        "startedAt": "2026-11-16T07:17:06Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:17:07Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:17:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:08Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:17:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:09Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:17:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:09Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "number": 4,
+            "startedAt": "2026-11-16T07:17:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:13Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 5,
+            "startedAt": "2026-11-16T07:17:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:17:13Z",
+            "conclusion": "success",
+            "name": "Validate and apply the untrusted patch",
+            "number": 6,
+            "startedAt": "2026-11-16T07:17:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:14Z",
+            "conclusion": "success",
+            "name": "Independently validate with no model or write credential",
+            "number": 7,
+            "startedAt": "2026-11-16T07:17:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:14Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 12,
+            "startedAt": "2026-11-16T07:19:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:14Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 13,
+            "startedAt": "2026-11-16T07:19:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:15Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 14,
+            "startedAt": "2026-11-16T07:19:14Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:15Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-11-16T07:19:15Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538/job/133149272273"
+      },
+      {
+        "completedAt": "2026-11-16T07:19:41Z",
+        "conclusion": "success",
+        "databaseId": 133150149801,
+        "name": "publish",
+        "startedAt": "2026-11-16T07:19:19Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:19:23Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:19:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:26Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:19:23Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:27Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:19:26Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:28Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "number": 4,
+            "startedAt": "2026-11-16T07:19:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:32Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 5,
+            "startedAt": "2026-11-16T07:19:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:38Z",
+            "conclusion": "success",
+            "name": "Recheck source and publish draft without executing candidate code",
+            "number": 6,
+            "startedAt": "2026-11-16T07:19:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:38Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 10,
+            "startedAt": "2026-11-16T07:19:38Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:38Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 11,
+            "startedAt": "2026-11-16T07:19:38Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:38Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 12,
+            "startedAt": "2026-11-16T07:19:38Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:38Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-11-16T07:19:38Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538/job/133150149801"
+      },
+      {
+        "completedAt": "2026-11-16T07:19:56Z",
+        "conclusion": "success",
+        "databaseId": 133150315370,
+        "name": "report",
+        "startedAt": "2026-11-16T07:19:44Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:19:45Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:19:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:46Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:19:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:51Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:19:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:54Z",
+            "conclusion": "success",
+            "name": "Link the verified outcome from the source PR",
+            "number": 4,
+            "startedAt": "2026-11-16T07:19:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:54Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 7,
+            "startedAt": "2026-11-16T07:19:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:54Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 8,
+            "startedAt": "2026-11-16T07:19:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:19:54Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-11-16T07:19:54Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538/job/133150315370"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-11-16T07:19:57Z",
+    "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43822382538"
+  },
+  "patch": "diff --git a/src/autofix-showcase.ts b/src/autofix-showcase.ts\nindex 9446d88..25cde9f 100644\n--- a/src/autofix-showcase.ts\n+++ b/src/autofix-showcase.ts\n@@ -1,3 +1,3 @@\n export function addDemoIntegers(left: number, right: number): number {\n-  return left - right;\n+  return left + right;\n }\n",
+  "patch_sha256": "7d254baebe2c1422ef782edaf0bcdaa918dea169f38e6e61722444478225d46d",
+  "normal_ci_run": 43823044360,
+  "normal_ci_status": "success",
+  "cleanup": {
+    "source_pr": {
+      "number": 30,
+      "state": "CLOSED",
+      "mergedAt": null
+    },
+    "repair_pr": {
+      "number": 31,
+      "state": "CLOSED",
+      "mergedAt": null
+    },
+    "temporary_remote_branches": "deleted and verified absent",
+    "original_demo_branches_and_tags": "retained and verified at original exact SHAs"
+  },
+  "failure_verbatim_log_excerpts": [
+    "bootstrap-tests\tRun npm run check\t2026-11-16T07:14:19.3649656Z \u2139 tests 397",
+    "bootstrap-tests\tRun npm run check\t2026-11-16T07:14:19.3650692Z \u2139 pass 396",
+    "bootstrap-tests\tRun npm run check\t2026-11-16T07:14:19.3651409Z \u2139 fail 1",
+    "bootstrap-tests\tRun npm run check\t2026-11-16T07:14:19.3665549Z   -1 !== 5"
+  ],
+  "validation_verbatim_log_excerpts": [
+    "validate\tIndependently validate with no model or write credential\t2026-11-16T07:18:57.7223508Z \u2139 tests 397",
+    "validate\tIndependently validate with no model or write credential\t2026-11-16T07:18:57.7223940Z \u2139 pass 397",
+    "validate\tIndependently validate with no model or write credential\t2026-11-16T07:18:57.7224070Z \u2139 fail 0",
+    "validate\tIndependently validate with no model or write credential\t2026-11-16T07:19:14.5358653Z CONTAINER_CHECK_OK: pinned image, unprivileged PID 1, private volume/socket, bootstrap denial, competing-process refusal, orderly restart, crash residue, bounded offline recovery, symlink refusal, image canary exclusion, no secret logs"
+  ],
+  "normal_ci": {
+    "conclusion": "success",
+    "createdAt": "2026-11-16T07:19:41Z",
+    "databaseId": 43823044360,
+    "headSha": "babe190220413de4eadcc6737c8c0c25da6ef44e",
+    "jobs": [
+      {
+        "completedAt": "2026-11-16T07:23:52Z",
+        "conclusion": "success",
+        "databaseId": 133150878085,
+        "name": "bootstrap-tests",
+        "startedAt": "2026-11-16T07:21:09Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:21:11Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:21:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:12Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:21:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:17Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:21:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:19Z",
+            "conclusion": "success",
+            "name": "Run npm ci --ignore-scripts",
+            "number": 4,
+            "startedAt": "2026-11-16T07:21:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:23:27Z",
+            "conclusion": "success",
+            "name": "Run npm run check",
+            "number": 5,
+            "startedAt": "2026-11-16T07:21:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:23:49Z",
+            "conclusion": "success",
+            "name": "Validate hosted container with disposable fixtures",
+            "number": 6,
+            "startedAt": "2026-11-16T07:23:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:23:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 11,
+            "startedAt": "2026-11-16T07:23:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:23:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 12,
+            "startedAt": "2026-11-16T07:23:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:23:49Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-11-16T07:23:49Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43823044360/job/133150878085"
+      },
+      {
+        "completedAt": "2026-11-16T07:21:20Z",
+        "conclusion": "success",
+        "databaseId": 133150878392,
+        "name": "pr-metadata",
+        "startedAt": "2026-11-16T07:21:09Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-16T07:21:10Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-16T07:21:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:11Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-11-16T07:21:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:16Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 3,
+            "startedAt": "2026-11-16T07:21:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:18Z",
+            "conclusion": "success",
+            "name": "Run npm ci --ignore-scripts",
+            "number": 4,
+            "startedAt": "2026-11-16T07:21:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:18Z",
+            "conclusion": "success",
+            "name": "Validate event metadata and real commits",
+            "number": 5,
+            "startedAt": "2026-11-16T07:21:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:18Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 9,
+            "startedAt": "2026-11-16T07:21:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:18Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 10,
+            "startedAt": "2026-11-16T07:21:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-16T07:21:18Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-11-16T07:21:18Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43823044360/job/133150878392"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-11-16T07:23:53Z",
+    "url": "https://github.com/tzehon/ynab-mcp/actions/runs/43823044360"
+  }
+}
