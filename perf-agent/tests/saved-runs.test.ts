@@ -6,7 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { Store } from '../src/state.ts';
 import { Controller } from '../src/controller.ts';
-import { config } from '../src/config.ts';
+import { config, type Config } from '../src/config.ts';
+import { AgentSession } from '../src/agent.ts';
+import { selectInvestigation } from '../src/preflight.ts';
+import { Applications, Traffic } from '../src/system.ts';
 
 function fixture() {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'perf-saved-runs-'));
@@ -83,6 +86,41 @@ test('snapshots retain all events and frozen evidence across live changes, reset
   } finally {
     f.cleanup();
   }
+});
+
+test('reset rechecks Chrome in auto mode without changing the saved investigation', async (t) => {
+  const { controller: c, cleanup } = fixture();
+  t.after(cleanup);
+  c.cfg.investigationMode = 'auto';
+  c.investigation = { mode: 'telemetry-only', fallbackReason: 'Chrome unavailable.' };
+  c.agent = new AgentSession(c.store, c.cfg, c.investigation);
+  c.traffic = new Traffic();
+  c.apps = new Applications();
+  t.mock.method(c.apps, 'launch', async () => ({ deployment: 'healthy' }));
+  const saved = c.saveRun('Without Chrome');
+
+  let available = true;
+  const dependencies = {
+    config: () => ({ ...c.cfg }),
+    selectInvestigation: (cfg: Config) =>
+      selectInvestigation(cfg, {
+        existsSync: () => true,
+        run: async (command) => (command.includes('Google Chrome') ? 'Google Chrome 149.0' : '1'),
+        probeChrome: async () => available,
+      }),
+    compose: async () => '',
+    git: async () => 'healthy',
+  };
+
+  await c.reset(dependencies);
+  assert.deepEqual(c.state().investigation, { mode: 'browser' });
+  assert.deepEqual(c.agent.plan, { mode: 'browser' });
+  assert.equal(c.store.savedRun(saved.id)!.state.investigation.mode, 'telemetry-only');
+
+  available = false;
+  await c.reset(dependencies);
+  assert.equal(c.state().investigation.mode, 'telemetry-only');
+  assert.match(c.agent.plan.fallbackReason!, /Chrome DevTools MCP/);
 });
 
 test('saving rejects active work, invalid names and empty runs', () => {

@@ -375,19 +375,17 @@ export class Controller {
       this.busy = false;
     }
   }
-  async reset() {
-    const next = config();
-    const plan =
-      next.investigationMode === this.cfg.investigationMode
-        ? this.investigation
-        : await selectInvestigation(next);
+  async reset(dependencies = { config, selectInvestigation, compose, git }) {
+    const next = dependencies.config();
     this.abort?.abort();
     await this.agent.cancel();
     await this.workflow;
+    // Chrome availability can change between runs even when the settings stay the same.
+    const plan = await dependencies.selectInvestigation(next);
     await this.traffic.stop();
     await this.apps.stop('candidate');
     await this.apps.stop('storefront');
-    await compose(this.cfg, [
+    await dependencies.compose(this.cfg, [
       'exec',
       '-T',
       'db',
@@ -402,13 +400,13 @@ export class Controller {
       '/demo-fixtures/data.sql',
     ]);
     this.traffic = new Traffic();
-    const archive = path.join(local, 'results', `state-${Date.now()}.sqlite`);
+    const archive = path.join(this.resultsDirectory, `state-${Date.now()}.sqlite`);
     this.store.db.exec(`VACUUM INTO '${archive.replaceAll("'", "''")}'`);
     this.store.reset();
     this.cfg = next;
     this.investigation = plan;
     this.agent = new AgentSession(this.store, next, plan);
-    await this.deploy(await git(['rev-parse', 'demo-healthy']));
+    await this.deploy(await dependencies.git(['rev-parse', 'demo-healthy']));
   }
   authenticated(req: http.IncomingMessage) {
     const token =
