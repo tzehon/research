@@ -1,3 +1,4 @@
+import { telemetryTools } from './tools.ts';
 import { urls, type InvestigationMode } from './config.ts';
 
 export function requireInvestigationEvidence(
@@ -5,13 +6,7 @@ export function requireInvestigationEvidence(
   visited: string[],
   mode: InvestigationMode = 'browser'
 ) {
-  const telemetry = [
-    'observability/metrics_query',
-    'observability/logs_query',
-    'observability/traces_search',
-    'observability/trace_get',
-  ];
-  if (!telemetry.every((tool) => used.includes(tool)))
+  if (!Object.keys(telemetryTools).every((tool) => used.includes(tool)))
     throw new Error(
       'Investigation missing successful metrics, logs, trace search or trace detail evidence'
     );
