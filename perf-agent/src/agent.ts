@@ -19,6 +19,7 @@ import {
   type InvestigationPlan,
 } from './config.ts';
 import { chromeServer } from './chrome.ts';
+import { successfulTool } from './tools.ts';
 import { queries } from './metrics.ts';
 import type { Store, Incident } from './state.ts';
 export const outcomeSchema = {
@@ -112,7 +113,7 @@ function chromeUnavailable({ method, params }: any) {
   const error = item.error?.message || item.result?.content?.[0]?.text || '';
   return (
     item.tool === 'list_pages' ||
-    /remote debugging|RemoteDebuggingAllowed|failed to launch (the )?browser|transport closed|connection closed/i.test(
+    /remote debugging|RemoteDebuggingAllowed|failed to launch (the )?browser|Browser\.getVersion\): Target closed|transport closed|connection closed/i.test(
       error
     )
   );
@@ -220,15 +221,9 @@ export class AgentSession {
         });
       }
       if (m.method === 'item/completed' && item?.type === 'agentMessage') finalText = item.text;
-      if (
-        m.method === 'item/completed' &&
-        item?.type === 'mcpToolCall' &&
-        item.status === 'completed' &&
-        !item.error &&
-        !item.result?.isError
-      ) {
+      const key = successfulTool(m.method, item);
+      if (key) {
         const used = this.store.get<string[]>(`tools:${i.id}`, []);
-        const key = `${item.server}/${item.tool}`;
         this.store.set(`tools:${i.id}`, [...new Set([...used, key])]);
         if (
           item.server === 'chrome' &&

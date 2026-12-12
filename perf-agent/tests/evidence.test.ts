@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { successfulTool } from '../src/tools.ts';
 import { requireInvestigationEvidence } from '../src/evidence.ts';
 
 test('telemetry-only needs every telemetry tool but no browser tools or visits', () => {
@@ -54,4 +55,21 @@ test('investigation requires telemetry detail, an exercised browser journey, and
     /missing/
   );
   assert.throws(() => requireInvestigationEvidence(tools, [visits[0], 'not a URL']), /missing/);
+});
+
+test('the evidence checklist and gate ignore unfinished or failed telemetry calls', () => {
+  const call = {
+    type: 'mcpToolCall',
+    server: 'observability',
+    tool: 'logs_query',
+    status: 'completed',
+  };
+  assert.equal(successfulTool('item/completed', call), 'observability/logs_query');
+  assert.equal(successfulTool('item/started', call), undefined);
+  for (const failure of [
+    { status: 'failed' },
+    { error: { message: 'Time out' } },
+    { result: { isError: true } },
+  ])
+    assert.equal(successfulTool('item/completed', { ...call, ...failure }), undefined);
 });

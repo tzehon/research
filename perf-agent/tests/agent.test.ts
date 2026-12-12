@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { AgentSession, agentConfig } from '../src/agent.ts';
+import { requireInvestigationEvidence } from '../src/evidence.ts';
 import { root, schema } from '../src/config.ts';
 import { Store, type Incident } from '../src/state.ts';
 
@@ -46,6 +47,12 @@ const scenarios: {
     event: toolFailure('new_page', 'Remote debugging disabled'),
     fallback: true,
   },
+  {
+    name: 'auto, browser closed',
+    mode: 'auto',
+    event: toolFailure('new_page', 'Protocol error (Browser.getVersion): Target closed'),
+    fallback: true,
+  },
   { name: 'auto, interaction error', mode: 'auto', event: toolFailure('click', 'Element missing') },
 ];
 for (const { name, mode, event, fallback, preflightReason } of scenarios)
@@ -73,6 +80,8 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (message.method !== 'turn/start') return;
   send({ method: 'turn/started', params: { turn: { id: 'turn' } } });
   if (${Boolean(event)}) send(${JSON.stringify(event)});
+  for (const tool of ['metrics_query', 'logs_query', 'traces_search', 'trace_get'])
+    send({method: 'item/completed', params: {item:{type:'mcpToolCall',server:'observability',tool,status:'completed'}}});
   send({ method: 'thread/tokenUsage/updated', params: { tokenUsage: { total: { totalTokens: 5000000 } } } });
   send({ method: 'item/completed', params: { item: { type: 'agentMessage', text: JSON.stringify({
     status: 'ready', diagnosis: 'Observed repeated inventory requests', evidence: ['trace'], changes: [], uncertainties: []
@@ -110,6 +119,14 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     const cancel = t.mock.method(session, 'cancel', async () => {});
     const result = await session.run(incident, 'Investigating', new AbortController().signal);
     assert.equal(result.status, 'ready');
+    const used = store.get<string[]>(`tools:${incident.id}`, []);
+    const check = () => requireInvestigationEvidence(used, [], incident.investigationMode);
+    if (fallback || mode === 'telemetry-only') assert.doesNotThrow(check);
+    else assert.throws(check, /browser/);
+    assert.throws(
+      () => requireInvestigationEvidence(used.slice(0, 3), [], incident.investigationMode),
+      /metrics/
+    );
     await session.run(incident, 'Fixing', new AbortController().signal);
     const requests = readFileSync(path.join(dir, 'requests.jsonl'), 'utf8')
       .trim()
