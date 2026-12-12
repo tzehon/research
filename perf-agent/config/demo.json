@@ -1,5 +1,5 @@
 {
-  "investigationMode": "browser",
+  "investigationMode": "auto",
   "thresholdMs": 180,
   "windowSeconds": 30,
   "sustainSeconds": 20,

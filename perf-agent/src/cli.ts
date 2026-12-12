@@ -44,9 +44,15 @@ async function request(action: string) {
 }
 async function main() {
   const cmd = process.argv[2];
+  async function check() {
+    const plan = await preflight(c);
+    const automatic = c.investigationMode === 'auto' ? ' (automatic)' : '';
+    console.log(`Preflight passed. Investigation mode: ${plan.mode}${automatic}.`);
+    if (plan.fallbackReason) console.log(plan.fallbackReason);
+    return plan;
+  }
   if (cmd === 'preflight') {
-    await preflight(c);
-    console.log(`Preflight passed. Investigation mode: ${c.investigationMode}.`);
+    await check();
     return;
   }
   if (cmd === 'setup') {
@@ -124,7 +130,7 @@ async function main() {
   process.once('SIGINT', signal);
   process.once('SIGTERM', signal);
   try {
-    await preflight(c);
+    const plan = await check();
     await Promise.all([4100, 4101, 4102, 4310, 54329, 3001, 9091, 4318, 3101, 3201].map(available));
     await setupRepo();
     await run('npm', ['run', 'build']);
@@ -133,7 +139,7 @@ async function main() {
     await compose(c, ['up', '-d', '--wait', '--wait-timeout', '180']);
     await waitReady(`${urls.grafana}/api/health`, 180);
     await waitReady(`${urls.metrics}/-/ready`, 60);
-    controller = new Controller();
+    controller = new Controller(c, plan);
     controller.onStop = async () => {
       signal();
     };

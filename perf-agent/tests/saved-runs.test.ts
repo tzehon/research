@@ -15,6 +15,7 @@ function fixture() {
   controller.store = new Store(path.join(dir, 'state.sqlite'));
   controller.resultsDirectory = path.join(dir, 'results');
   controller.cfg = config();
+  controller.investigation = { mode: 'browser' };
   controller.traffic = { active: false, sent: 100, errors: 0, skipped: 0 } as any;
   controller.token = '00000000-0000-0000-0000-000000000000';
   controller.busy = false;
@@ -28,6 +29,8 @@ function fixture() {
     tokens: 200,
     deadline: 1000,
     diagnosis: 'Recorded diagnosis',
+    investigationMode: 'telemetry-only',
+    fallbackReason: 'Chrome unavailable.',
     diff: '- old\n+ new',
   });
   controller.store.set('history', [{ at: 1, p95Ms: 500 }]);
@@ -56,6 +59,9 @@ test('snapshots retain all events and frozen evidence across live changes, reset
     assert.equal(saved.name, 'Rehearsal');
     const snapshot = c.store.savedRun(saved.id)!;
     assert.equal(snapshot.events.length, 1701);
+    assert.equal(snapshot.state.investigation.mode, 'browser');
+    assert.equal(snapshot.state.incidents[0].investigationMode, 'telemetry-only');
+    assert.equal(snapshot.state.incidents[0].fallbackReason, 'Chrome unavailable.');
     assert.equal(snapshot.events.at(-1).data.n, 1699);
     const evidenceDir = snapshot.state.evidenceDirectories.rehearsal;
     assert.equal(snapshot.events[0].data.files[0].url, `/evidence/${evidenceDir}/PR.md`);

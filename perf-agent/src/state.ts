@@ -18,6 +18,7 @@ export type Incident = {
   deadline: number;
   diagnosis?: string;
   investigationMode?: InvestigationMode;
+  fallbackReason?: string;
   outcome?: unknown;
   validation?: any;
   diff?: string;

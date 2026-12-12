@@ -1,5 +1,5 @@
 {
-  "investigationMode": "browser",
+  "investigationMode": "auto",
   "dockerContext": "orbstack",
   "targetRemote": null,
   "targetBase": "demo-regression",

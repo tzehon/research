@@ -24,7 +24,7 @@ ${bullets(outcome?.changes)}
 
 ## Supporting evidence
 
-Investigation mode: ${i.investigationMode || 'browser'}.${i.investigationMode === 'telemetry-only' ? ' Diagnosis uses metrics, logs and distributed trace details; browser interaction, screenshots and browser performance traces were not required.' : ''}
+Investigation mode: ${i.investigationMode || 'browser'}.${i.investigationMode === 'telemetry-only' ? ' Diagnosis uses metrics, logs and distributed trace details; browser interaction, screenshots and browser performance traces were not required.' : ''}${i.fallbackReason ? ` ${i.fallbackReason}` : ''}
 
 ${bullets(outcome?.evidence)}
 
