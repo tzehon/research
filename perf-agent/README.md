@@ -63,12 +63,12 @@ The full workflow has been verified on OrbStack. Colima is accepted by the launc
 The command checks prerequisites and port ownership, prepares an independent local application repository, builds the dashboard, starts the project’s Compose services and local processes, waits for readiness, and opens an authenticated dashboard URL. Leave that terminal running.
 
 1. Click **Start Traffic**. Wait for a healthy, sufficiently sampled p95.
-2. Click **Deploy Regression**. Watch the deployment marker, p95 rise, and sustained breach.
+2. Click **Deploy Regression**. The blue **Regression deployed** marker shows when code changed. The orange **Incident opened** marker shows when p95 stayed above the threshold long enough for Codex to start. Hover over the plot or focus it and use the arrow keys to inspect a sample.
 3. Open **Investigation** for Codex tool events, logs, traces and any available browser captures.
 4. Open **Fix & Verification** for the patch and baseline/candidate measurements.
 5. After independent validation, click **Deploy Candidate Locally**. Recovery is confirmed only after fresh deployed-app measurements cross the recovery band for the configured duration.
 
-For presentations, finish a rehearsal, enter a name beside **Save Run**, and save it. Open it from **Saved runs** in a separate tab, then reset the live demo and start a fresh run. The saved tab has its own bookmarkable URL and stays fixed while the live tab runs. Snapshots retain the displayed chart and settings, full agent/tool event history, diagnosis, patch, verification results, and copies of evidence files across resets and controller restarts. Saving is available once the workflow and controls finish, including blocked outcomes; it does not imply a successful fix. Saved views are read-only, with live telemetry queries and deployment controls disabled. The local controller must be running to reopen them; after a restart, authorize the browser with the new launch link first.
+For presentations, finish a rehearsal, open **Saved runs**, enter a name and click **Save Run**. Open the saved run in a separate tab, then reset the live demo and start a fresh run. The saved tab has its own bookmarkable URL and stays fixed while the live tab runs. Snapshots retain the displayed chart and settings, full agent/tool event history, diagnosis, patch, verification results, and copies of evidence files across resets and controller restarts. Saving is available once the workflow and controls finish, including blocked outcomes; it does not imply a successful fix. Saved views are read-only, with live telemetry queries and deployment controls disabled. The local controller must be running to reopen them; after a restart, authorize the browser with the new launch link first.
 
 The controller never switches off traffic, loosens tests, raises thresholds, or disables telemetry to validate a fix. Threshold editing is locked while an incident is unresolved.
 

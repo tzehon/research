@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "lib": ["ES2023", "DOM"],
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["web/**/*", "vite.config.ts"]
