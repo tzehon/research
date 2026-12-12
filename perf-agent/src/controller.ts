@@ -63,10 +63,10 @@ export class Controller {
     this.timer = setInterval(() => void this.tick(), this.cfg.pollSeconds * 1000);
     await this.tick();
   }
-  async deploy(revision: string) {
+  async deploy(revision: string, change?: 'regression' | 'candidate') {
     const deployment = await this.apps.launch('storefront', revision);
     this.store.set('deployment', deployment);
-    this.store.event(null, 'deployment', deployment);
+    this.store.event(null, 'deployment', { ...deployment, change });
     this.store.set('sample', null);
     return deployment;
   }
@@ -318,14 +318,14 @@ export class Controller {
         case 'regression':
           if (this.workflow || this.store.all().some((i) => !i.recovered))
             throw new Error('Reset the current incident before deploying another regression');
-          await this.deploy(await git(['rev-parse', 'demo-regression']));
+          await this.deploy(await git(['rev-parse', 'demo-regression']), 'regression');
           break;
         case 'candidate': {
           if (this.workflow) throw new Error('Wait for validation to finish');
           const i = this.store.incident(body.id);
           if (i.phase !== 'PR Ready' || !i.validation?.passed || !i.candidateRevision)
             throw new Error('Candidate is not independently validated');
-          await this.deploy(i.candidateRevision);
+          await this.deploy(i.candidateRevision, 'candidate');
           i.deployed = true;
           this.store.save(i);
           break;

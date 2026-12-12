@@ -1,5 +1,8 @@
 <script lang="ts">
+  import { successfulTool, telemetryTools } from '../src/tools.ts';
   import { onMount } from 'svelte';
+  import LatencyChart from './LatencyChart.svelte';
+  import Icon from './Icon.svelte';
   import type { SavedRunSummary } from '../src/state.ts';
   let savedRun: SavedRunSummary | null = null,
     savedRuns: SavedRunSummary[] = [],
@@ -16,39 +19,21 @@
     trace: any = null;
   const tabs = ['Overview', 'Investigation', 'Fix & Verification'];
   $: incident = state?.incidents?.[0];
+  let editing = false;
+  const qualities: Record<string, string> = {
+    healthy: 'Within threshold',
+    breaching: 'Above threshold',
+    insufficient: 'Insufficient data',
+    unavailable: 'Telemetry unavailable',
+  };
   $: telemetryOnly =
-    (incident?.investigationMode || state?.config?.investigationMode) === 'telemetry-only';
+    (incident?.investigationMode ??
+      state?.investigation?.mode ??
+      state?.config?.investigationMode) === 'telemetry-only';
+  $: fallbackReason = incident?.investigationMode
+    ? incident.fallbackReason
+    : state?.investigation?.fallbackReason;
   $: sample = state?.sample;
-  $: history = state?.history || [];
-  $: maxY =
-    Math.max(250, state?.config?.thresholdMs * 1.5 || 0, ...history.map((m: any) => m.p95Ms || 0)) *
-    1.1;
-  $: first = history[0]?.at || Date.now();
-  $: last = history.at(-1)?.at || first + 1;
-  $: segments = chartSegments(history);
-  $: points = segments.join(' ');
-  function chartSegments(samples: any[]) {
-    const result: string[] = [];
-    let current: string[] = [];
-    let previous = 0;
-    for (const m of samples) {
-      if (
-        m.p95Ms === null ||
-        m.quality === 'unavailable' ||
-        (previous && m.at - previous > (state?.config.pollSeconds || 3) * 2500)
-      ) {
-        if (current.length) result.push(current.join(' '));
-        current = [];
-      }
-      if (m.p95Ms !== null && m.quality !== 'unavailable') current.push(`${x(m.at)},${y(m.p95Ms)}`);
-      previous = m.at;
-    }
-    if (current.length) result.push(current.join(' '));
-    return result;
-  }
-  $: markers = events.filter(
-    (e) => ['deployment', 'incident', 'recovery'].includes(e.kind) && e.at >= first
-  );
   $: displayed = events.filter(
     (e) => !incident || e.incident === incident.id || e.kind === 'deployment'
   );
@@ -60,6 +45,20 @@
   $: screenshots = displayed.filter((e) => e.kind === 'screenshot').map((e) => e.data);
   $: evidence = displayed.filter((e) => e.kind === 'evidence').flatMap((e) => e.data.files || []);
   $: timeline = compactEvents(displayed);
+  $: collected = new Set(displayed.map((e) => successfulTool(e.data.method, e.data.item)));
+  const eventLabels: Record<string, string> = {
+    agentMessage: 'Codex',
+    mcpToolCall: 'Tool call',
+    commandExecution: 'Command',
+    fileChange: 'Source',
+    fallback: 'Evidence mode',
+    'app-server': 'Codex',
+    phase: 'Workflow',
+  };
+  function eventName(e: any) {
+    const key = e.data.item?.type ?? e.kind;
+    return eventLabels[key] || key[0].toUpperCase() + key.slice(1);
+  }
   function compactEvents(rows: any[]) {
     const items = new Map<string, any>();
     for (const row of rows) {
@@ -89,16 +88,9 @@
         }
       });
   }
-  function x(at: number) {
-    return 45 + ((at - first) / Math.max(last - first, 1)) * 870;
-  }
-  function y(ms: number) {
-    return 235 - (ms / maxY) * 205;
-  }
   const fmt = (n: any, suffix = '') =>
     typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(n < 10 ? 1 : 0)}${suffix}` : '—';
-  const time = (n: number) =>
-    new Date(n).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = (n: number) => new Date(n).toTimeString().slice(0, 8);
   async function action(name: string, body: any = {}) {
     if (savedView) return;
     pending = name;
@@ -112,6 +104,7 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
       updateState(data);
+      if (name === 'settings') editing = false;
     } catch (e) {
       error = String(e);
     } finally {
@@ -121,6 +114,7 @@
   function updateState(data: any) {
     if (state?.runId !== data.runId) {
       events = [];
+      editing = false;
       details = null;
       trace = null;
     }
@@ -174,6 +168,17 @@
   }
   function describe(e: any) {
     const d = e.data;
+    if (e.kind === 'deployment') {
+      const target =
+        d.change === 'regression'
+          ? 'Regression'
+          : d.change === 'candidate'
+            ? 'Candidate'
+            : 'Storefront';
+      return `${target} deployed · ${d.revision?.slice(0, 8) || ''}`;
+    }
+    if (e.kind === 'evidence') return `${d.files?.length ?? 0} files saved locally`;
+    if (e.kind === 'screenshot') return 'Browser screenshot captured';
     if (e.kind === 'app-server') {
       const i = d.item;
       if (i?.type === 'agentMessage') {
@@ -183,7 +188,11 @@
           return i.text;
         }
       }
-      if (i?.type === 'mcpToolCall') return `${i.server} / ${i.tool} · ${i.status}`;
+      if (i?.type === 'mcpToolCall') {
+        const name = telemetryTools[`${i.server}/${i.tool}`] || `${i.server} / ${i.tool}`;
+        const status = i.error || i.result?.isError ? 'failed' : i.status;
+        return `${name} · ${status === 'inProgress' ? 'in progress' : status}`;
+      }
       if (i?.type === 'commandExecution') return `$ ${i.command} · ${i.status}`;
       if (i?.type === 'fileChange') return `Source change · ${i.status}`;
       if (d.method === 'item/agentMessage/delta') return d.delta;
@@ -239,291 +248,298 @@
   }
 </script>
 
-<svelte:head><title>Performance Agent · {state?.status || 'Local lab'}</title></svelte:head>
-<div class="shell">
-  <aside>
-    <a class="brand" href="/" aria-label="Performance Agent home"
-      ><span class="brand-icon">↗</span> pulse<span class="brand-dot">.</span></a
-    >
-    <div class="rail-caption">PERFORMANCE AGENT</div>
-    <nav>
-      {#each tabs as t, i}<button class:active={tab === t} onclick={() => (tab = t)}
-          ><span>0{i + 1}</span>{t}</button
-        >{/each}
+<svelte:head
+  ><title>Pulse · {savedView ? 'Saved run' : state?.status || 'Performance agent'}</title
+  ></svelte:head
+>
+
+<div class="topbar">
+  <div class="container">
+    <a class="brand" href="/" aria-label="Pulse performance agent home">
+      <span><Icon name="pulse" size={25} /></span>pulse
+    </a>
+    <nav aria-label="Performance agent">
+      {#each tabs as t, i}
+        <button aria-current={tab === t ? 'page' : undefined} onclick={() => (tab = t)}>
+          <Icon name={i === 0 ? 'overview' : i === 1 ? 'search' : 'verify'} />
+          {t}
+        </button>
+      {/each}
     </nav>
-    <div class="rail-bottom">
-      <span class="live-dot" class:offline={!connected}></span>{savedView
-        ? 'Saved run · read only'
-        : connected
-          ? 'Local system connected'
-          : 'Connecting to controller'}
-      <p>Codex app-server<br />Local telemetry · isolated changes</p>
-      <span class="pill">DEMO ENVIRONMENT</span>
-    </div>
-  </aside>
-  <main>
-    <header>
-      <div>
-        <div class="eyebrow">LOCAL PERFORMANCE LAB / FORMA STOREFRONT</div>
-        <h1>{tab}</h1>
-        <p class="subtitle">From a slow request to a measured, reviewable fix.</p>
-        {#if state}<span class="pill"
-            >{state.config.investigationMode === 'telemetry-only'
-              ? 'Telemetry only'
-              : 'Browser + telemetry'}</span
-          >{/if}
-      </div>
-      <div class="status">
-        <span class="live-dot" class:warn={state?.status === 'Blocked'}></span>{state?.status ||
-          'Connecting'}<small>AGENT STATUS</small>
-      </div>
-    </header>
-    <section class="panel run-picker" aria-label="Demo runs">
-      {#if savedView}
-        <div>
-          <h2>Saved run · {savedRun?.name || 'Loading'}</h2>
-          <p>
-            {savedRun ? new Date(savedRun.savedAt).toLocaleString() : ''} · Read-only snapshot. The live
-            demo continues independently.
-          </p>
-        </div>
-        <a class="button" href="/" target="_blank" rel="noreferrer">Open live demo ↗</a>
-      {:else}
-        <div>
-          <h2>Live demo</h2>
-          <p>Save a rehearsal, then open its results alongside your live presentation.</p>
-        </div>
-        <form
-          onsubmit={(e) => {
-            e.preventDefault();
-            void saveRun();
-          }}
-        >
-          <input
-            aria-label="Run name"
-            placeholder="Rehearsal name"
-            bind:value={runName}
-            maxlength="100"
-            required
-          />
-          <button
-            disabled={savedView ||
-              !!pending ||
-              !incident ||
-              state?.busy ||
-              state?.workflowActive ||
-              !runName.trim()}>Save Run</button
-          >
-        </form>
-      {/if}
-      <details
-        class="saved-runs"
+    <div class="sessions">
+      <span class="connection" class:offline={!connected}>
+        {#if !savedView}<i class="dot"></i>{/if}
+        {savedView ? 'Read only' : connected ? 'Live' : 'Connecting'}
+      </span>
+      <button popovertarget="runs" class="saved-button">
+        <Icon name="saved" size={16} /> Saved runs <span>{savedRuns.length}</span><Icon
+          name="down"
+          size={14}
+        />
+      </button>
+      <div
+        id="runs"
+        popover="auto"
         ontoggle={(e) => {
-          if (e.currentTarget.open) void refreshRuns().catch((e) => (error = String(e)));
+          if (e.newState === 'open') void refreshRuns().catch((e) => (error = String(e)));
         }}
       >
-        <summary>Saved runs ({savedRuns.length})</summary>
-        {#each savedRuns as run}
-          <a href={`/?run=${run.id}`} target="_blank" rel="noreferrer"
-            >{run.name} ↗ <small>{new Date(run.savedAt).toLocaleString()} · {run.status}</small></a
-          >
-        {:else}<p>No saved runs yet. Save after the investigation and validation finish.</p>{/each}
-      </details>
-    </section>
-    {#if error}<div class="notice danger" role="alert">
-        {error}<button onclick={() => (error = '')} aria-label="Dismiss error">×</button>
-      </div>{/if}
-    {#if !state}<section class="panel empty">
-        <h2>Your local performance lab</h2>
-        <p>
-          Start with <code>npm run demo</code>, then use its launch link to connect this browser.
-        </p>
-      </section>
-    {:else if tab === 'Overview'}
-      <div class="metric-grid">
-        <section class="metric">
-          <div class="label">DEPLOYED APP · P95 LATENCY</div>
-          <div class="metric-value" class:hot={sample?.quality === 'breaching'}>
-            {fmt(sample?.p95Ms)}<span>ms</span>
-          </div>
-          <span class="badge" class:bad={sample?.quality === 'breaching'}
-            >{(
-              {
-                healthy: 'Within threshold',
-                breaching: 'Above threshold',
-                insufficient: 'Insufficient data',
-                unavailable: 'Telemetry unavailable',
-              } as any
-            )[sample?.quality] || 'Waiting for telemetry'}</span
-          >
-        </section>
-        <section class="metric">
-          <div class="label">ALERT THRESHOLD</div>
-          <div class="metric-value">{state.config.thresholdMs}<span>ms</span></div>
+        <h2>Saved runs</h2>
+        {#if !savedView}
           <form
             onsubmit={(e) => {
               e.preventDefault();
-              action('settings', { thresholdMs: threshold });
+              void saveRun();
             }}
           >
             <input
-              aria-label="Threshold in milliseconds"
-              type="number"
-              min="1"
-              max="10000"
-              bind:value={threshold}
-            /><button disabled={savedView || (!!incident && !incident.recovered) || !!pending}
-              >Update</button
-            >
-          </form>
-        </section>
-        <section class="metric">
-          <div class="label">REQUEST RATE</div>
-          <div class="metric-value">{fmt(sample?.rps)}<span>req/s</span></div>
-          <p>{state.traffic.active ? 'Traffic generator running' : 'Traffic generator stopped'}</p>
-        </section>
-        <section class="metric">
-          <div class="label">SERVER ERROR RATE</div>
-          <div class="metric-value">
-            {fmt(sample?.errorRate === null ? null : sample?.errorRate * 100)}<span>%</span>
-          </div>
-          <p>Search requests · HTTP 5xx</p>
-        </section>
-      </div>
-      <section class="panel chart-panel">
-        <div class="section-heading">
-          <div>
-            <h2>Latency, in context</h2>
-            <p>
-              {savedView ? 'Saved' : 'Live'} deployed-app measurements · aggregated request histograms
-            </p>
-          </div>
-          <div class="legend">
-            <span class="line-key"></span>p95 <span class="line-key dashed"></span>threshold
-          </div>
-        </div>
-        <svg
-          viewBox="0 0 950 275"
-          role="img"
-          aria-label="p95 latency chart with alert threshold and deployment markers"
-          >{#each [0, 0.25, 0.5, 0.75, 1] as r}<line
-              x1="45"
-              y1={y(maxY * r)}
-              x2="920"
-              y2={y(maxY * r)}
-              stroke="#e7ebe6"
-            /><text x="0" y={y(maxY * r) + 4} class="axis">{Math.round(maxY * r)}</text>{/each}<line
-            x1="45"
-            x2="920"
-            y1={y(state.config.thresholdMs)}
-            y2={y(state.config.thresholdMs)}
-            stroke="#bf8659"
-            stroke-dasharray="6 6"
-          />{#each markers as marker}<line
-              x1={x(marker.at)}
-              x2={x(marker.at)}
-              y1="20"
-              y2="235"
-              stroke={marker.kind === 'incident' ? '#c46c4f' : '#98a99c'}
-              stroke-dasharray="3 5"
-            /><circle
-              cx={x(marker.at)}
-              cy="20"
-              r="4"
-              fill={marker.kind === 'incident' ? '#c46c4f' : '#2c775d'}
-              ><title>{marker.kind} · {time(marker.at)}</title></circle
-            >{/each}{#each segments as segment}<polyline
-              points={segment}
-              fill="none"
-              stroke="#28765a"
-              stroke-width="3"
-              stroke-linejoin="round"
-            />{/each}<text x="45" y="265" class="axis">{time(first)}</text><text
-            x="850"
-            y="265"
-            class="axis">{time(last)}</text
-          >{#if !points}<text x="475" y="125" text-anchor="middle" fill="#7c8b82"
-              >Waiting for enough fresh requests</text
-            >{/if}</svg
-        >
-        <div class="chart-footer">
-          <span>WINDOW <b>{state.config.windowSeconds}s</b></span><span
-            >SAMPLES (EST.) <b>{fmt(sample?.count)}</b></span
-          ><span>FRESHNESS <b>{fmt(sample?.ageSeconds, 's')}</b></span><span
-            >SUSTAINED BREACH <b>{state.config.sustainSeconds}s</b></span
-          ><span>REVISION <b>{state.deployment?.revision.slice(0, 8)}</b></span>
-        </div>
-      </section>
-      {#if !savedView}<section class="panel">
-          <div class="section-heading">
-            <div>
-              <h2>Run the story</h2>
-              <p>Start healthy. Introduce a regression. Let evidence drive the fix.</p>
-            </div>
-            <span class="pill">ALL DEPLOYMENTS LOCAL</span>
-          </div>
-          <div class="controls">
+              aria-label="Run name"
+              placeholder="Rehearsal name"
+              bind:value={runName}
+              maxlength="100"
+              required
+            />
             <button
               class="primary"
-              disabled={savedView || !!pending}
-              onclick={() => action(state.traffic.active ? 'traffic-stop' : 'traffic-start')}
-              >{state.traffic.active ? 'Ⅱ Stop Traffic' : '▷ Start Traffic'}</button
-            ><button
-              disabled={savedView || !!pending || (!!incident && !incident.recovered)}
-              onclick={() => action('regression')}>↗ Deploy Regression</button
-            ><a class="button" href={state.urls.app} target="_blank" rel="noreferrer"
-              >Open Demo App ↗</a
-            ><a
-              class="button"
-              href={state.urls.grafana + '/d/storefront/local-storefront'}
-              target="_blank"
-              rel="noreferrer">Open Grafana ↗</a
-            ><button
-              disabled={savedView ||
-                !!pending ||
-                incident?.phase !== 'PR Ready' ||
-                !incident?.validation?.passed}
-              onclick={() => action('candidate', { id: incident.id })}
-              >Deploy Candidate Locally</button
-            ><button
-              class="subtle"
-              disabled={savedView || !!pending}
-              onclick={() => {
-                if (
-                  confirm(
-                    'Reset to the healthy revision and clear active incident state? Existing worktrees, branches and evidence will be preserved.'
-                  )
-                )
-                  action('reset');
-              }}>↺ Reset Demo</button
+              disabled={!!pending ||
+                !incident ||
+                state?.busy ||
+                state?.workflowActive ||
+                !runName.trim()}>Save Run</button
             >
-          </div>
-          {#if pending}<p class="working">{pending} is running…</p>{/if}
-          {#if state.traffic.errors || state.traffic.skipped}<p>
-              Traffic generator: {state.traffic.errors} failed requests, {state.traffic.skipped} skipped
-              slots. Failed requests can include connection interruptions during local deployment.
-            </p>{/if}
-        </section>
-      {/if}
-      <div class="note-row">
-        <span>● Real HTTP traffic and local telemetry</span><span
-          >Candidate validation never changes the monitored deployment.</span
-        >
+          </form>
+          {#if !incident || state?.workflowActive || state?.busy}
+            <p>You can save a run once the investigation finishes.</p>
+          {/if}
+        {/if}
+        {#each savedRuns as run}
+          <a href={`/?run=${run.id}`} target="_blank" rel="noreferrer">
+            {run.name}
+            <Icon name="external" size={14} />
+            <small>{new Date(run.savedAt).toLocaleString()} · {run.status}</small>
+          </a>
+        {:else}
+          <p>No saved runs yet.</p>
+        {/each}
       </div>
-    {:else if tab === 'Investigation'}
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  {#if error}
+    <div class="notice danger" role="alert">
+      {error}<button onclick={() => (error = '')} aria-label="Dismiss error"
+        ><Icon name="close" /></button
+      >
+    </div>
+  {/if}
+  {#if !state}
+    <section class="panel empty">
+      <div class="empty-icon"><Icon name="pulse" size={30} /></div>
+      <h1>Local performance lab</h1>
+      <p>Run <code>npm run demo</code> and open the launch link to connect this browser.</p>
+    </section>
+  {:else}
+    {#if savedRun}
+      <section class="notice saved">
+        <div>
+          <h2>{savedRun.name}</h2>
+          <p>Read-only snapshot · {new Date(savedRun.savedAt).toLocaleString()}</p>
+        </div>
+        <a class="button" href="/" target="_blank" rel="noreferrer"
+          >Open live demo <Icon name="external" /></a
+        >
+      </section>
+    {/if}
+    <header>
+      <div>
+        <div class="title">
+          <h1>{tab === 'Overview' ? 'Forma storefront' : tab}</h1>
+          <span
+            class="status"
+            class:warn={state.status === 'Blocked'}
+            aria-label={`Agent status: ${state.status}`}
+          >
+            <i class="dot"></i>{state.status}
+          </span>
+        </div>
+        <div class="context">
+          {#if tab !== 'Overview'}<span>Forma storefront</span>{/if}
+          <code><b>GET</b> /api/products</code>
+          {#if state.deployment?.revision}
+            <span title={`Deployed revision ${state.deployment.revision}`}
+              ><Icon name="revision" size={16} /><code>{state.deployment.revision.slice(0, 8)}</code
+              ></span
+            >
+          {/if}
+        </div>
+      </div>
+      {#if tab === 'Overview' && !savedView}
+        <div class="controls run-controls">
+          <button
+            class="primary"
+            disabled={!!pending || state.busy}
+            onclick={() => action(state.traffic.active ? 'traffic-stop' : 'traffic-start')}
+          >
+            <Icon name={state.traffic.active ? 'stop' : 'play'} size={15} />
+            {state.traffic.active ? 'Stop Traffic' : 'Start Traffic'}
+          </button>
+          {#if incident?.validation?.passed && !incident.recovered}
+            <button
+              disabled={!!pending ||
+                state.busy ||
+                state.workflowActive ||
+                incident.phase !== 'PR Ready' ||
+                incident.deployed}
+              onclick={() => action('candidate', { id: incident.id })}
+              ><Icon name="deploy" />
+              {incident.deployed ? 'Candidate deployed' : 'Deploy Candidate Locally'}
+            </button>
+          {:else}
+            <button
+              disabled={!!pending || state.busy || (!!incident && !incident.recovered)}
+              onclick={() => action('regression')}><Icon name="deploy" />Deploy Regression</button
+            >
+          {/if}
+          <button
+            class="reset"
+            disabled={!!pending || state.busy}
+            aria-label="Reset Demo"
+            title="Reset Demo"
+            onclick={() => {
+              if (
+                confirm(
+                  'Reset to the healthy revision and clear active incident state? Existing worktrees, branches and evidence will be preserved.'
+                )
+              )
+                action('reset');
+            }}><Icon name="reset" /><span>Reset Demo</span></button
+          >
+        </div>
+      {/if}
+    </header>
+    {#if pending}<p class="working" role="status">Working on {pending}…</p>{/if}
+    {#if tab === 'Overview'}
+      <section class="metrics" aria-label="Deployed storefront metrics">
+        <div class="metric">
+          <div class="label"><Icon name="latency" />p95 latency</div>
+          <div class="value" class:hot={sample?.quality === 'breaching'}>
+            {fmt(sample?.p95Ms)}<span>ms</span>
+          </div>
+          <span
+            class="quality"
+            class:good={sample?.quality === 'healthy'}
+            class:hot={sample?.quality === 'breaching'}
+          >
+            {#if sample?.quality === 'healthy'}<Icon
+                name="check"
+                size={15}
+              />{:else if sample?.quality === 'breaching'}<Icon name="alert" size={15} />{/if}
+            {qualities[sample?.quality] || 'Waiting for telemetry'}
+          </span>
+        </div>
+        <div class="metric">
+          <div class="label">
+            <Icon name="threshold" />Alert threshold
+            {#if !savedView && (!incident || incident.recovered)}
+              <button
+                class="edit"
+                aria-label="Edit threshold"
+                title="Edit threshold"
+                onclick={() => {
+                  threshold = state.config.thresholdMs;
+                  editing = !editing;
+                }}
+              >
+                <Icon name={editing ? 'close' : 'edit'} size={14} />
+              </button>
+            {/if}
+          </div>
+          {#if editing && !savedView && (!incident || incident.recovered)}
+            <form
+              class="edit-form"
+              onsubmit={(e) => {
+                e.preventDefault();
+                void action('settings', { thresholdMs: threshold });
+              }}
+            >
+              <input
+                type="number"
+                aria-label="Threshold in milliseconds"
+                bind:value={threshold}
+                min="1"
+                max="10000"
+                required
+              />
+              <button class="primary" disabled={!!pending}>Update</button>
+            </form>
+          {:else}
+            <div class="value">{state.config.thresholdMs}<span>ms</span></div>
+          {/if}
+          <p>Alert after {state.config.sustainSeconds}s above threshold</p>
+        </div>
+        <div class="metric">
+          <div class="label"><Icon name="pulse" />Request rate</div>
+          <div class="value">{fmt(sample?.rps)}<span>req/s</span></div>
+          <p>{state.traffic.active ? 'Traffic running' : 'Traffic stopped'}</p>
+        </div>
+        <div class="metric">
+          <div class="label"><Icon name="alert" />Server errors</div>
+          <div class="value">
+            {fmt(sample?.errorRate == null ? null : sample.errorRate * 100)}<span>%</span>
+          </div>
+          <p>HTTP 5xx responses</p>
+        </div>
+      </section>
+      <LatencyChart
+        history={state.history || []}
+        {events}
+        config={state.config}
+        {sample}
+        active={state.traffic.active}
+        saved={savedView}
+      />
+      {#if state.traffic.errors || state.traffic.skipped}
+        <p class="working">
+          The traffic generator recorded {state.traffic.errors} failed requests and {state.traffic
+            .skipped} skipped slots. Deployments can interrupt connections.
+        </p>
+      {/if}
+    {/if}
+    <div class="environment">
+      <div class="mode">
+        <Icon name={telemetryOnly ? 'telemetry' : 'monitor'} />
+        <strong>{telemetryOnly ? 'Telemetry only' : 'Browser + telemetry'}</strong>
+        {#if fallbackReason}<span>{fallbackReason}</span>{/if}
+      </div>
+      {#if !savedView}
+        <div class="resources">
+          <a href={state.urls.app} target="_blank" rel="noreferrer"
+            >Open Demo App <Icon name="external" size={15} /></a
+          >
+          <a
+            href={state.urls.grafana + '/d/storefront/local-storefront'}
+            target="_blank"
+            rel="noreferrer">Open Grafana <Icon name="external" size={15} /></a
+          >
+        </div>
+      {/if}
+    </div>
+    {#if tab === 'Investigation'}
       <div class="investigation-grid">
         <section class="panel">
           <div class="section-heading">
             <div>
               <h2>Agent activity</h2>
-              <p>Actual app-server events · public findings and tool activity</p>
+              <p>Public findings and tool calls from Codex</p>
             </div>
             {#if !savedView && incident && ['Investigating', 'Fixing', 'Validating'].includes(incident.phase)}<button
                 onclick={() => action('cancel')}>Cancel</button
               >{/if}
           </div>
           {#if !incident}<div class="empty">
-              <div class="empty-icon">⌁</div>
+              <div class="empty-icon"><Icon name="search" size={26} /></div>
               <h3>Watching for a sustained breach</h3>
               <p>A fresh, sufficiently sampled breach opens one isolated investigation.</p>
             </div>{:else}<div class="incident-meta">
@@ -543,9 +559,7 @@
               {#each timeline as e}<article>
                   <time>{time(e.at)}</time>
                   <div>
-                    <span class="event-kind"
-                      >{e.kind === 'app-server' ? e.data.item?.type || 'runtime' : e.kind}</span
-                    >
+                    <span class="event-kind">{eventName(e)}</span>
                     <p>{describe(e)}</p>
                     {#if e.data.item?.type === 'mcpToolCall' || e.data.item?.type === 'commandExecution'}<details
                       >
@@ -558,7 +572,21 @@
         </section>
         <div class="right-column">
           <section class="panel">
-            <h2>Evidence desk</h2>
+            <h2>Telemetry evidence</h2>
+            <p>Codex needs all four sources before editing.</p>
+            <ul class="checklist">
+              {#each Object.entries(telemetryTools) as [tool, label]}
+                <li class:good={collected.has(tool)}>
+                  {label}
+                  {#if collected.has(tool)}<span><Icon name="check" size={15} /> Collected</span>
+                  {:else}<span
+                      >{!incident || incident.phase === 'Investigating'
+                        ? 'Pending'
+                        : 'Missing'}</span
+                    >{/if}
+                </li>
+              {/each}
+            </ul>
             <p>
               {savedView
                 ? 'Recorded tool requests and responses are available under Tool details in Agent activity. Live telemetry queries are disabled in this snapshot.'
@@ -623,8 +651,8 @@
           <section class="panel">
             <h2>{telemetryOnly ? 'Investigation evidence' : 'Browser evidence'}</h2>
             {#if telemetryOnly}<p>
-                Telemetry-only investigation: metrics, logs and distributed traces are required.
-                Browser interaction, screenshots and browser performance traces are not collected.
+                The agent uses telemetry and application code. Chrome screenshots and browser
+                performance traces are unavailable in telemetry-only mode.
               </p>{/if}
             {#each screenshots as s}<a href={s.url} target="_blank" rel="noreferrer"
                 ><img src={s.url} alt="Browser screenshot captured by Chrome DevTools MCP" /></a
@@ -643,112 +671,118 @@
           </section>
         </div>
       </div>
-    {:else if !incident}<section class="panel empty">
-        <div class="empty-icon">⎇</div>
-        <h2>A measured fix starts with evidence</h2>
-        <p>
-          When the agent has a diagnosis and a patch, independent validation results will appear
-          here.
-        </p>
-      </section>{:else}<div class="notice" class:danger={incident.phase === 'Blocked'}>
-        {incident.recovered
-          ? 'Fresh monitored measurements confirm local recovery.'
-          : incident.validation?.passed
-            ? 'Candidate improvement validated locally. Recovery requires deployment and fresh monitored measurements.'
-            : incident.error || 'A completed Codex turn does not count as a validated fix.'}
-      </div>
-      <div class="verification-grid">
-        <section class="panel">
-          <h2>Diagnosis</h2>
-          <p>{incident.outcome?.diagnosis || incident.diagnosis || 'Investigation in progress.'}</p>
-          <div class="diff-header">
-            <h2>Application patch</h2>
-            <code>{incident.branch || 'Worktree pending'}</code>
-          </div>
-          <pre
-            class="diff">{#each (incident.diff || 'No patch available yet.').split('\n') as line}<span
-                class:add={line.startsWith('+')}
-                class:remove={line.startsWith('-')}>{line}{'\n'}</span
-              >{/each}</pre>
-        </section>
-        <section class="panel">
-          <h2>Independent verification</h2>
-          <p>Separate baseline and candidate instances. Identical fixture and offered load.</p>
-          {#if incident.validation}{@const v = incident.validation}
-            <div class="compare">
-              <div>
-                <span>AFFECTED BASELINE</span><b>{fmt(v.baseline.p95Ms)}<small>ms p95</small></b>
-              </div>
-              <div>
-                <span>CANDIDATE ONLY</span><b>{fmt(v.candidate.p95Ms)}<small>ms p95</small></b>
-              </div>
-            </div>
-            <div class="bar">
-              <div
-                style={`width:${Math.min(100, (v.candidate.p95Ms / v.baseline.p95Ms) * 100)}%`}
-              ></div>
-            </div>
-            <h3>{fmt(v.improvement * 100)}% lower p95</h3>
-            <div class="check-row">
-              <span>Correctness</span><b>{v.correctness.candidate.checks} cases passed</b>
-            </div>
-            <div class="check-row">
-              <span>Performance gate</span><b>{v.passed ? 'Passed' : 'Blocked'}</b>
-            </div>
-            <div class="check-row">
-              <span>Measured samples</span><b>{v.baseline.requests} / {v.candidate.requests}</b>
-            </div>
-            <div class="check-row">
-              <span>Errors · baseline / candidate</span><b
-                >{v.baseline.errors} / {v.candidate.errors}</b
-              >
-            </div>
-            <p>
-              {v.methodology.rounds} alternating rounds · {v.methodology.warmupSeconds}s warm-up · {v
-                .methodology.secondsPerRound}s per measurement · {v.methodology.rps} req/s
-            </p>
-            <details>
-              <summary>Full methodology and results</summary>
-              <pre>{JSON.stringify(v, null, 2)}</pre>
-            </details>{:else}<div class="empty">
-              <p>Waiting for an application patch and independent benchmark results.</p>
-            </div>{/if}
-        </section>
-      </div>
-      <section class="panel publish-panel">
-        <div>
-          <h2>{incident.prUrl ? 'Draft pull request ready' : 'Review & deployment'}</h2>
+    {:else if tab === 'Fix & Verification'}
+      {#if !incident}<section class="panel empty">
+          <div class="empty-icon"><Icon name="code" size={26} /></div>
+          <h2>A measured fix starts with evidence</h2>
           <p>
-            {incident.publishing ||
-              'Publishing waits for independent correctness and performance gates.'}
+            When the agent has a diagnosis and a patch, independent validation results will appear
+            here.
           </p>
-          {#if incident.error}<p class="error-text">{incident.error}</p>{/if}
+        </section>{:else}<div class="notice" class:danger={incident.phase === 'Blocked'}>
+          {incident.recovered
+            ? 'Fresh monitored measurements confirm local recovery.'
+            : incident.validation?.passed
+              ? 'Candidate improvement validated locally. Recovery requires deployment and fresh monitored measurements.'
+              : incident.error || 'Independent checks must pass before deployment.'}
         </div>
-        <div class="controls">
-          {#if incident.prUrl}<a
-              class="button"
-              href={incident.prUrl}
-              target="_blank"
-              rel="noreferrer">Open draft PR ↗</a
-            >{/if}{#if incident.validation?.passed}<a
-              class="button"
-              href={`/evidence/${state.evidenceDirectories?.[incident.id] || incident.id}/PR.md`}
-              target="_blank"
-              rel="noreferrer">PR evidence</a
-            ><button
-              class="primary"
-              disabled={savedView || !!pending || incident.phase !== 'PR Ready'}
-              onclick={() => action('candidate', { id: incident.id })}
-              >Deploy Candidate Locally</button
-            >{#if !savedView && state.config.targetRemote}<button
-                onclick={() => action('publish', { id: incident.id })}>Retry publishing</button
-              >{/if}{/if}
+        <div class="verification-grid">
+          <section class="panel">
+            <h2>Diagnosis</h2>
+            <p>
+              {incident.outcome?.diagnosis || incident.diagnosis || 'Investigation in progress.'}
+            </p>
+            <div class="diff-header">
+              <h2>Application patch</h2>
+              <code>{incident.branch || 'Worktree pending'}</code>
+            </div>
+            <pre
+              class="diff">{#each (incident.diff || 'No patch available yet.').split('\n') as line}<span
+                  class:add={line.startsWith('+')}
+                  class:remove={line.startsWith('-')}>{line}{'\n'}</span
+                >{/each}</pre>
+          </section>
+          <section class="panel">
+            <h2>Independent verification</h2>
+            <p>Separate baseline and candidate instances. Identical fixture and offered load.</p>
+            {#if incident.validation}{@const v = incident.validation}
+              {@const peak = Math.max(v.baseline.p95Ms, v.candidate.p95Ms, 1)}
+              {#each [v.baseline, v.candidate] as result, index}
+                <div class="compare">
+                  <span>{index ? 'Candidate' : 'Affected baseline'}</span>
+                  <b>{fmt(result.p95Ms)} <small>ms p95</small></b>
+                </div>
+                <div class="bar" class:baseline={!index}>
+                  <div style:width={`${(100 * result.p95Ms) / peak}%`}></div>
+                </div>
+              {/each}
+              {#if v.baseline.p95Ms && v.candidate.p95Ms}
+                <h3 class:good={v.passed} class:hot={v.improvement < 0}>
+                  {v.improvement === 0
+                    ? 'Unchanged p95'
+                    : `${fmt(Math.abs(v.improvement) * 100)}% ${v.improvement > 0 ? 'lower' : 'higher'} p95`}
+                </h3>
+              {/if}
+              <div class="check-row">
+                <span>Correctness</span><b>{v.correctness.candidate.checks} cases passed</b>
+              </div>
+              <div class="check-row">
+                <span>Performance gate</span><b>{v.passed ? 'Passed' : 'Blocked'}</b>
+              </div>
+              <div class="check-row">
+                <span>Measured samples</span><b>{v.baseline.requests} / {v.candidate.requests}</b>
+              </div>
+              <div class="check-row">
+                <span>Errors · baseline / candidate</span><b
+                  >{v.baseline.errors} / {v.candidate.errors}</b
+                >
+              </div>
+              <p>
+                {v.methodology.rounds} alternating rounds · {v.methodology.warmupSeconds}s warm-up · {v
+                  .methodology.secondsPerRound}s per measurement · {v.methodology.rps} req/s
+              </p>
+              <details>
+                <summary>Full methodology and results</summary>
+                <pre>{JSON.stringify(v, null, 2)}</pre>
+              </details>{:else}<div class="empty">
+                <p>Waiting for an application patch and independent benchmark results.</p>
+              </div>{/if}
+          </section>
         </div>
-      </section>{/if}
-    <footer>
-      <span>pulse / performance agent</span><span>LOCAL LAB · NO HOSTED OBSERVABILITY</span><span
-        >Evidence over assumptions.</span
-      >
-    </footer>
-  </main>
-</div>
+        <section class="panel publish-panel">
+          <div>
+            <h2>{incident.prUrl ? 'Draft pull request ready' : 'Review & deployment'}</h2>
+            <p>
+              {incident.publishing ||
+                'Publishing waits for independent correctness and performance gates.'}
+            </p>
+            {#if incident.error}<p class="error-text">{incident.error}</p>{/if}
+          </div>
+          <div class="controls">
+            {#if incident.prUrl}<a
+                class="button"
+                href={incident.prUrl}
+                target="_blank"
+                rel="noreferrer">Open draft PR ↗</a
+              >{/if}{#if incident.validation?.passed}<a
+                class="button"
+                href={`/evidence/${state.evidenceDirectories?.[incident.id] || incident.id}/PR.md`}
+                target="_blank"
+                rel="noreferrer">PR evidence</a
+              ><button
+                class="primary"
+                disabled={savedView ||
+                  !!pending ||
+                  state.workflowActive ||
+                  incident.phase !== 'PR Ready' ||
+                  incident.deployed}
+                onclick={() => action('candidate', { id: incident.id })}
+                >{incident.deployed ? 'Candidate deployed' : 'Deploy Candidate Locally'}</button
+              >{#if !savedView && state.config.targetRemote}<button
+                  onclick={() => action('publish', { id: incident.id })}>Retry publishing</button
+                >{/if}{/if}
+          </div>
+        </section>{/if}
+    {/if}
+  {/if}
+</main>
