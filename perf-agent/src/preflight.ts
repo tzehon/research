@@ -1,10 +1,40 @@
 import { existsSync } from 'node:fs';
-import type { Config } from './config.ts';
+import type { Config, InvestigationPlan } from './config.ts';
 import { run } from './system.ts';
 import { requireCodexVersion } from './codex-version.ts';
+import { probeChrome } from './chrome.ts';
 
-export async function preflight(c: Config, dependencies = { run, existsSync }) {
-  const { run, existsSync } = dependencies;
+type Checks = { run: typeof run; existsSync: typeof existsSync; probeChrome?: typeof probeChrome };
+
+async function browserProblem({ run, existsSync, probeChrome: probe = probeChrome }: Checks) {
+  const app = '/Applications/Google Chrome.app';
+  if (!existsSync(app)) return 'Install Google Chrome in /Applications for browser evidence.';
+  // Managed preferences can rule Chrome out early. A missing preference is normal.
+  const allowed = await run(
+    '/usr/bin/defaults',
+    ['read', 'com.google.Chrome', 'RemoteDebuggingAllowed'],
+    undefined,
+    2000
+  ).catch(() => '');
+  if (/^(0|false|no)$/i.test(allowed.trim()))
+    return 'Chrome remote debugging is disabled by policy.';
+  const version = await run(
+    `${app}/Contents/MacOS/Google Chrome`,
+    ['--version'],
+    undefined,
+    5000
+  ).catch(() => '');
+  if (Number(version.match(/Chrome (\d+)/)?.[1] || 0) < 149)
+    return 'Chrome 149+ is required for the local browser URL allowlist.';
+  if (!(await probe().catch(() => false)))
+    return 'Chrome DevTools MCP could not open a debugging session.';
+}
+
+export async function preflight(
+  c: Config,
+  dependencies: Checks = { run, existsSync }
+): Promise<InvestigationPlan> {
+  const { run } = dependencies;
   if (Number(process.versions.node.split('.')[0]) < 24)
     throw new Error('Node 24+ is required (node:sqlite).');
   const version = await run('codex', ['--version']);
@@ -12,20 +42,14 @@ export async function preflight(c: Config, dependencies = { run, existsSync }) {
   await run('codex', ['login', 'status']);
   await run('git', ['--version']);
   await run('docker', ['--context', c.dockerContext, 'info', '--format', '{{.OperatingSystem}}']);
-  if (c.investigationMode === 'browser') {
-    if (!existsSync('/Applications/Google Chrome.app'))
-      throw new Error(
-        'Install Google Chrome in /Applications for Chrome DevTools MCP, or set investigationMode to telemetry-only in config/local.json.'
-      );
-    const chromeVersion = await run(
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      ['--version']
-    );
-    if (Number(chromeVersion.match(/Chrome (\d+)/)?.[1] || 0) < 149)
-      throw new Error(
-        'Chrome 149+ is required for the local browser URL allowlist, or set investigationMode to telemetry-only in config/local.json.'
-      );
-  }
   await run('docker', ['--context', c.dockerContext, 'compose', 'version']);
   if (c.targetRemote) await run('gh', ['auth', 'status']);
+  if (c.investigationMode === 'telemetry-only') return { mode: 'telemetry-only' };
+  const problem = await browserProblem(dependencies);
+  if (!problem) return { mode: 'browser' };
+  if (c.investigationMode === 'browser')
+    throw new Error(
+      `${problem} Set investigationMode to auto or telemetry-only in config/local.json.`
+    );
+  return { mode: 'telemetry-only', fallbackReason: problem };
 }

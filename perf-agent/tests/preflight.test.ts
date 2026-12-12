@@ -59,3 +59,65 @@ test('telemetry-only preflight never probes Chrome but retains other prerequisit
     /Chrome 149/
   );
 });
+
+test('auto checks managed policy and actual Chrome connectivity before selecting a mode', async () => {
+  const cfg = schema.parse(JSON.parse(readFileSync(path.join(root, 'config/demo.json'), 'utf8')));
+  let chrome = 'Google Chrome 149.0';
+  let policy = '';
+  let probes = 0;
+  const dependencies = {
+    existsSync: () => true,
+    run: async (command: string) => {
+      if (command === 'codex') return 'codex-cli 0.155.1';
+      if (command === '/usr/bin/defaults') {
+        if (!policy) throw new Error('No managed preference');
+        return policy;
+      }
+      if (command.includes('Google Chrome')) return chrome;
+      return '';
+    },
+    probeChrome: async () => {
+      probes++;
+      return true;
+    },
+  };
+  const missing = await preflight(cfg, { ...dependencies, existsSync: () => false });
+  assert.equal(missing.mode, 'telemetry-only');
+  assert.match(missing.fallbackReason!, /Chrome/);
+  policy = '0';
+  const managed = await preflight(cfg, dependencies);
+  assert.equal(managed.mode, 'telemetry-only');
+  assert.match(managed.fallbackReason!, /policy/);
+  policy = '';
+  chrome = 'Google Chrome 148.9';
+  assert.equal((await preflight(cfg, dependencies)).mode, 'telemetry-only');
+  assert.equal(probes, 0);
+  chrome = 'Google Chrome 149.0';
+  assert.deepEqual(await preflight(cfg, dependencies), { mode: 'browser' });
+  assert.equal(probes, 1);
+
+  for (const probeChrome of [
+    async () => false,
+    async () => {
+      throw new Error('timeout');
+    },
+  ]) {
+    const unavailable = await preflight(cfg, { ...dependencies, probeChrome });
+    assert.equal(unavailable.mode, 'telemetry-only');
+    assert.match(unavailable.fallbackReason!, /DevTools MCP/);
+    await assert.rejects(
+      preflight({ ...cfg, investigationMode: 'browser' }, { ...dependencies, probeChrome }),
+      /DevTools MCP.*telemetry-only/
+    );
+  }
+  await assert.rejects(
+    preflight(cfg, {
+      ...dependencies,
+      run: async (command) => {
+        if (command === 'docker') throw new Error('Docker failed');
+        return dependencies.run(command);
+      },
+    }),
+    /Docker failed/
+  );
+});

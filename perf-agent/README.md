@@ -9,7 +9,7 @@ Everything except Codex inference and optional GitHub operations runs on your Ma
 Requirements:
 
 - Apple Silicon Mac, **OrbStack or Colima** (Docker runtime); Docker CLI with the `docker compose` plugin (v2 or newer).
-- Node.js 24–26 and npm; Git; Google Chrome 149+ in `/Applications` for browser-assisted investigations. Telemetry-only mode does not require Chrome or remote debugging.
+- Node.js 24–26 and npm; Git; optional Google Chrome 149+ in `/Applications` for browser evidence. The default mode works with remote debugging disabled.
 - **Codex CLI 0.155.1 or newer**, authenticated with `codex login`. The checked-in protocol schemas document the baseline version used to build this project.
 - Optional GitHub CLI `gh`, authenticated with `gh auth login`, and an explicitly configured application repository.
 - Allow memory for the container stack plus native Node and Chrome processes; the Colima setup below allocates 6 GiB to its VM. Initial image downloads require internet.
@@ -64,7 +64,7 @@ The command checks prerequisites and port ownership, prepares an independent loc
 
 1. Click **Start Traffic**. Wait for a healthy, sufficiently sampled p95.
 2. Click **Deploy Regression**. Watch the deployment marker, p95 rise, and sustained breach.
-3. Open **Investigation** for genuine Codex tool events, browser captures, logs and traces.
+3. Open **Investigation** for Codex tool events, logs, traces and any available browser captures.
 4. Open **Fix & Verification** for the patch and baseline/candidate measurements.
 5. After independent validation, click **Deploy Candidate Locally**. Recovery is confirmed only after fresh deployed-app measurements cross the recovery band for the configured duration.
 
@@ -130,35 +130,26 @@ Grafana's provisioned dashboard exposes `window` (30s/300s) and deployment selec
 
 ### Investigation modes
 
-`investigationMode` accepts exactly two values:
+Most Macs can use the default. Keep managed browser policies in place. All modes require successful metrics, structured logs, trace search and trace detail reads before editing. The same independent correctness and performance tests run in every mode.
 
-| Value                 | Behavior                                                                                                                                                                                             | Chrome requirement                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `"browser"` (default) | Uses telemetry **and** browser evidence. Requires successful metrics, logs, trace search/detail, browser interaction, network inspection, screenshots and browser performance traces before editing. | Chrome 149+ with remote debugging available. |
-| `"telemetry-only"`    | Uses application source and telemetry. Requires successful metrics, logs and trace search/detail before editing; does not start Chrome MCP or collect browser evidence.                              | None.                                        |
+| `investigationMode` | Behavior                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `"auto"` (default)  | Uses Chrome when available. Falls back to telemetry and source code if Chrome is missing, too old or unable to open a debugging session. |
+| `"telemetry-only"`  | Skips every Chrome check and omits Chrome MCP from both agent turns.                                                                     |
+| `"browser"`         | Requires Chrome 149+ and a working debugging connection. A browser prerequisite failure stops preflight.                                 |
 
-Both modes run the same independent correctness checks and performance benchmarks. Omitting the setting uses `"browser"`. Other values are rejected; there is no `"auto"` mode or automatic fallback after a browser failure.
+**Upgrading an existing checkout** — If `config/local.json` explicitly sets `"investigationMode": "browser"`, change that value to `"auto"` or remove the property to use automatic selection. Keep the other local settings. Restart the demo after configuration changes.
 
-If Chrome remote debugging is disabled by machine policy, set `investigationMode` in ignored `config/local.json`:
+`npm run demo:preflight` and `npm run demo` both report the selected mode. If the Mac reports that remote debugging is disabled, preflight skips the browser launch. Otherwise it checks the Chrome version and calls `list_pages` through the pinned Chrome DevTools MCP in a temporary headless profile. This tests the actual connection without navigating or accessing your personal browser session.
 
-```json
-{
-  "investigationMode": "telemetry-only"
-}
-```
-
-Merge this property into any existing local settings. To enable browser-assisted investigations, use `"investigationMode": "browser"` instead. Stop the running demo before changing it, then run `npm run demo:preflight` and `npm run demo`.
-
-Telemetry-only mode skips Chrome installation/version checks and does not start Chrome DevTools MCP. The agent diagnoses from application source plus successful metrics, structured logs, trace search and trace detail reads. All four telemetry tools remain required before editing. Browser interaction, screenshots, browser network inspection and browser performance traces are unavailable, and the diagnosis must acknowledge that limitation. Independent correctness and performance validation still run unchanged.
-
-The dashboard shows the active mode, and incident records and generated PR evidence identify the mode used for diagnosis. The dashboard, storefront and Grafana can still be opened manually in an ordinary browser without remote debugging.
+With browser evidence enabled, the controller requires visits to the storefront and Grafana, search interaction, network inspection, a screenshot and a completed browser performance trace. In auto mode, an observed Chrome MCP startup or connection failure during investigation also allows telemetry-only diagnosis on the same incident and thread. Skipping required steps, missing telemetry or requesting extra permissions still blocks the workflow. The dashboard, incident history and generated PR evidence identify the mode and any fallback reason. Ordinary browser access to the dashboard, storefront and Grafana works without remote debugging.
 
 ### Codex boundary and lifecycle
 
 - `initialize` is acknowledged before `initialized`; JSONL request IDs match responses. Public notifications stream into SQLite and the dashboard.
 - One thread/worktree per incident. Investigation and editing are separate schema-constrained turns on that thread. No reasoning items or hidden chain-of-thought are displayed or persisted in dashboard events.
 - Chrome DevTools MCP is pinned, uses a separate headless profile per incident, allows only local app/candidate/Grafana URLs, and disables usage statistics and CrUX queries. It supplies browser interaction, network inspection, screenshots and performance traces. No desktop-app computer-use tools are assumed. Coordinate-based screenshot control is an optional Chrome MCP `--experimental-vision` extension, not required by this demo.
-- A separate read-only MCP provides PromQL, LogQL and Tempo search/trace reads. Telemetry tool success is always required before the editing phase; browser evidence is additionally required in the default `browser` mode.
+- A separate read-only MCP provides PromQL, LogQL and Tempo search/trace reads. Telemetry tool success is always required before the editing phase; browser evidence is additionally required when the selected mode is `browser`.
 - The app-server runs with a dedicated ignored Codex home. A local symlink reuses the existing `~/.codex/auth.json`; user-wide MCP/plugin settings are not imported. Model can be configured, or the authenticated app-server default is used.
 - The turn sandbox permits application-worktree writes only, excludes temporary write roots, and disables shell network access. MCP services are separately configured by the controller. The application agent is instructed not to inspect other repositories/history or operate orchestration.
 - The configured allowlist of local browser tools is pre-authorized; telemetry tools are annotated read-only. Requests for additional permission escalation are **declined**, recorded, and move the incident to Blocked; there is no automatic full-access approval. Unknown server requests receive an error. Cancellation uses `turn/interrupt`, then shuts down the owned app-server.

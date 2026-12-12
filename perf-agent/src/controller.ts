@@ -12,7 +12,7 @@ import {
   lstatSync,
 } from 'node:fs';
 import { Store, type Incident } from './state.ts';
-import { config, schema, local, root, urls, type Config } from './config.ts';
+import { schema, local, root, urls, type Config, type InvestigationPlan } from './config.ts';
 import { sample, jsonFetch, queries, type Sample } from './metrics.ts';
 import { evaluate, type AlertState } from './monitor.ts';
 import { Applications, Traffic, git, repo, compose } from './system.ts';
@@ -36,9 +36,12 @@ export class Controller {
   server?: http.Server;
   token = randomUUID();
   onStop = async () => {};
-  constructor() {
-    this.cfg = schema.parse({ ...config(), ...this.store.get('settings', {}) });
-    this.agent = new AgentSession(this.store, this.cfg);
+  constructor(
+    private startupConfig: Config,
+    public investigation: InvestigationPlan
+  ) {
+    this.cfg = schema.parse({ ...startupConfig, ...this.store.get('settings', {}) });
+    this.agent = new AgentSession(this.store, this.cfg, investigation);
     for (const i of this.store.all()) {
       if (['Investigating', 'Fixing', 'Validating'].includes(i.phase)) {
         this.store.set(`resume:${i.id}`, i.phase);
@@ -71,6 +74,7 @@ export class Controller {
     return {
       runId: this.store.get('runId', ''),
       config: this.cfg,
+      investigation: this.investigation,
       urls,
       deployment: this.store.get('deployment', null),
       sample: this.store.get('sample', null),
@@ -201,12 +205,10 @@ export class Controller {
       }
       if (i.phase === 'Investigating') {
         resume = 'Investigating';
-        i.investigationMode = this.cfg.investigationMode;
-        this.store.save(i);
         const diagnosis = await this.agent.run(i, 'Investigating', signal);
         const used = this.store.get<string[]>(`tools:${i.id}`, []);
         const visited = this.store.get<string[]>(`browserUrls:${i.id}`, []);
-        requireInvestigationEvidence(used, visited, this.cfg.investigationMode);
+        requireInvestigationEvidence(used, visited, i.investigationMode);
         i.diagnosis = diagnosis.diagnosis;
         i.outcome = diagnosis;
         i.phase = 'Fixing';
@@ -389,7 +391,7 @@ export class Controller {
     const archive = path.join(local, 'results', `state-${Date.now()}.sqlite`);
     this.store.db.exec(`VACUUM INTO '${archive.replaceAll("'", "''")}'`);
     this.store.reset();
-    this.cfg = config();
+    this.cfg = this.startupConfig;
     this.agent.cfg = this.cfg;
     await this.deploy(await git(['rev-parse', 'demo-healthy']));
   }

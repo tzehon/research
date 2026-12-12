@@ -10,7 +10,15 @@ import path from 'node:path';
 import os from 'node:os';
 import { z } from 'zod';
 import { AppServer, publicEvent } from './rpc.ts';
-import { root, local, urls, type Config, type InvestigationMode } from './config.ts';
+import {
+  root,
+  local,
+  urls,
+  type Config,
+  type InvestigationMode,
+  type InvestigationPlan,
+} from './config.ts';
+import { chromeServer } from './chrome.ts';
 import { queries } from './metrics.ts';
 import type { Store, Incident } from './state.ts';
 export const outcomeSchema = {
@@ -42,7 +50,11 @@ export function agentEnvironment() {
     symlinkSync(auth, path.join(home, 'auth.json'));
   return { ...process.env, CODEX_HOME: home };
 }
-export function agentConfig(i: Incident, mode: InvestigationMode = 'browser') {
+export function agentConfig(
+  i: Incident,
+  mode: InvestigationMode = 'browser',
+  optionalChrome = false
+) {
   const evidence = path.join(i.worktree!, 'evidence');
   mkdirSync(evidence, { recursive: true });
   return {
@@ -78,23 +90,8 @@ export function agentConfig(i: Incident, mode: InvestigationMode = 'browser') {
                 'list_console_messages',
                 'get_console_message',
               ],
-              command: process.execPath,
-              args: [
-                path.join(
-                  root,
-                  'node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js'
-                ),
-                '--headless',
-                `--user-data-dir=${path.join(local, 'chrome', i.id)}`,
-                `--workspace=${evidence}`,
-                '--no-usage-statistics',
-                '--no-performance-crux',
-                '--redact-network-headers',
-                '--allowed-url-pattern=http://127.0.0.1:4100/*',
-                '--allowed-url-pattern=http://127.0.0.1:3001/*',
-                '--allowed-url-pattern=http://127.0.0.1:4101/*',
-              ],
-              required: true,
+              ...chromeServer(path.join(local, 'chrome', i.id), evidence),
+              required: !optionalChrome,
             },
           }
         : {}),
@@ -103,13 +100,52 @@ export function agentConfig(i: Incident, mode: InvestigationMode = 'browser') {
     web_search: 'disabled',
   };
 }
+// Only observed Chrome availability failures can relax the browser gate.
+// A missed browser step or an ordinary interaction error is still a failed investigation.
+function chromeUnavailable({ method, params }: any) {
+  if (method === 'mcpServer/startupStatus/updated')
+    return params?.name === 'chrome' && params.status === 'failed';
+  const item = params?.item;
+  if (method !== 'item/completed' || item?.type !== 'mcpToolCall' || item.server !== 'chrome')
+    return false;
+  if (item.status !== 'failed' && !item.error && !item.result?.isError) return false;
+  const error = item.error?.message || item.result?.content?.[0]?.text || '';
+  return (
+    item.tool === 'list_pages' ||
+    /remote debugging|RemoteDebuggingAllowed|failed to launch (the )?browser|transport closed|connection closed/i.test(
+      error
+    )
+  );
+}
+
 export class AgentSession {
   rpc?: AppServer;
   constructor(
     public store: Store,
-    public cfg: Config
+    public cfg: Config,
+    public plan: InvestigationPlan
   ) {}
+
+  private selectMode(i: Incident, plan: InvestigationPlan) {
+    i.investigationMode = plan.mode;
+    i.fallbackReason = plan.fallbackReason;
+    this.store.save(i);
+    if (plan.fallbackReason)
+      this.store.event(i.id, 'fallback', {
+        message: `${plan.fallbackReason} Continuing with telemetry and source code.`,
+      });
+  }
+
   async run(i: Incident, phase: 'Investigating' | 'Fixing', signal: AbortSignal) {
+    const automatic = this.cfg.investigationMode === 'auto';
+    if (phase === 'Investigating' && !(automatic && i.fallbackReason))
+      this.selectMode(i, this.plan);
+    // Keep the incident's evidence requirements across turns. Never launch Chrome
+    // on resume if the current machine or configuration precludes it.
+    const mode =
+      this.plan.mode === 'telemetry-only'
+        ? 'telemetry-only'
+        : (i.investigationMode ?? this.plan.mode);
     const rpc = (this.rpc = new AppServer([], agentEnvironment(), i.worktree));
     let finalText = '';
     let doneResolve: (v: any) => void = () => {};
@@ -172,6 +208,17 @@ export class AgentSession {
         this.store.save(i);
       }
       const item = m.params?.item;
+      if (
+        automatic &&
+        phase === 'Investigating' &&
+        i.investigationMode === 'browser' &&
+        chromeUnavailable(m)
+      ) {
+        this.selectMode(i, {
+          mode: 'telemetry-only',
+          fallbackReason: 'Chrome DevTools MCP became unavailable during investigation.',
+        });
+      }
       if (m.method === 'item/completed' && item?.type === 'agentMessage') finalText = item.text;
       if (
         m.method === 'item/completed' &&
@@ -246,12 +293,14 @@ export class AgentSession {
         approvalPolicy: 'on-request',
         sandbox: 'workspace-write',
         model: this.cfg.model,
-        config: agentConfig(i, this.cfg.investigationMode),
+        config: agentConfig(i, mode, automatic),
         developerInstructions:
           'You are investigating a local performance incident. Do not expose hidden reasoning. Give concise findings and evidence. Application source is the only writable scope. Never operate the controller or change benchmark/telemetry/scenario controls. Never use other repositories, history, or prewritten solutions. Use runtime evidence and current source. Only src/search.mjs may change; evidence files are allowed. No git commit, push, PR, deployment, or dependency installation.' +
-          (this.cfg.investigationMode === 'telemetry-only'
+          (mode === 'telemetry-only'
             ? ' Telemetry-only mode is active. Do not launch a browser, use browser tools, or attempt to enable Chrome remote debugging. Report browser evidence as unavailable.'
-            : ''),
+            : automatic && phase === 'Investigating'
+              ? ' Check Chrome with list_pages first. If Chrome MCP is unavailable, list_pages fails or remote debugging is blocked, stop browser work immediately. Continue the diagnosis using all four telemetry tools and source code, and report the missing browser evidence in uncertainties. Never try to change or bypass browser policy.'
+              : ''),
       };
       if (i.threadId)
         await rpc.request('thread/resume', { ...params, threadId: i.threadId }, 60000);
@@ -265,7 +314,7 @@ export class AgentSession {
       }
       const evidence = JSON.stringify({
         incident: i.id,
-        investigationMode: this.cfg.investigationMode,
+        investigationMode: i.investigationMode,
         affectedRevision: i.revision,
         app: urls.app,
         grafana: urls.grafana + '/d/storefront/local-storefront',
@@ -273,9 +322,9 @@ export class AgentSession {
         latestMetric: this.store.get('sample', null),
       });
       const browserTask =
-        this.cfg.investigationMode === 'telemetry-only'
+        i.investigationMode === 'telemetry-only'
           ? 'This is telemetry-only mode: Chrome remote debugging and browser tools are unavailable. Do not launch a browser or attempt to enable remote debugging. Diagnose from metrics, structured logs, distributed trace details and current source. Include the lack of browser interaction, screenshots and browser performance traces in uncertainties.'
-          : `Use Chrome DevTools MCP to open the storefront, exercise product search, inspect network requests, capture a screenshot and a performance trace, and inspect the Grafana dashboard. Save browser evidence in ${path.join(i.worktree!, 'evidence')}.`;
+          : `${automatic ? 'If available, use' : 'Use'} Chrome DevTools MCP to open the storefront, exercise product search, inspect network requests, capture a screenshot and a performance trace, and inspect the Grafana dashboard. Save browser evidence in ${path.join(i.worktree!, 'evidence')}.`;
       const task =
         phase === 'Investigating'
           ? `Investigate this sustained p95 latency breach. Do not edit yet. Evidence context: ${evidence}. Use observability MCP for precise metrics, structured logs, trace search and trace detail. ${browserTask} Read current application source. Return an evidence-based diagnosis with uncertainties, or insufficient_evidence. status ready means enough evidence to attempt a fix, not validated success.`

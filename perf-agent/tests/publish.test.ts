@@ -39,7 +39,12 @@ test('PR evidence reports measured candidate results without claiming production
     'not production recovery',
   ])
     assert.ok(body.includes(text));
-  const telemetryBody = prBody({ ...i, investigationMode: 'telemetry-only' });
+  const telemetryBody = prBody({
+    ...i,
+    investigationMode: 'telemetry-only',
+    fallbackReason: 'Chrome blocked by policy.',
+  });
   assert.ok(telemetryBody.includes('Investigation mode: telemetry-only'));
+  assert.match(telemetryBody, /Chrome blocked by policy/);
   assert.ok(telemetryBody.includes('browser performance traces were not required'));
 });

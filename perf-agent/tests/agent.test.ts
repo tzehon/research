@@ -7,8 +7,49 @@ import { AgentSession, agentConfig } from '../src/agent.ts';
 import { root, schema } from '../src/config.ts';
 import { Store, type Incident } from '../src/state.ts';
 
-for (const mode of ['browser', 'telemetry-only'] as const)
-  test(`${mode}: investigation and resumed fixing use the selected tools without a token cap`, async (t) => {
+const startupFailed = {
+  method: 'mcpServer/startupStatus/updated',
+  params: { name: 'chrome', status: 'failed' },
+};
+const toolFailure = (tool: string, message: string) => ({
+  method: 'item/completed',
+  params: {
+    item: { type: 'mcpToolCall', server: 'chrome', tool, status: 'failed', error: { message } },
+  },
+});
+
+const scenarios: {
+  name: string;
+  mode: 'browser' | 'telemetry-only' | 'auto';
+  event?: object;
+  fallback?: boolean;
+  preflightReason?: string;
+}[] = [
+  { name: 'strict browser', mode: 'browser', event: startupFailed },
+  { name: 'explicit telemetry', mode: 'telemetry-only' },
+  {
+    name: 'auto, policy detected at preflight',
+    mode: 'auto',
+    preflightReason: 'Chrome blocked by policy.',
+    fallback: true,
+  },
+  { name: 'auto, server failed', mode: 'auto', event: startupFailed, fallback: true },
+  {
+    name: 'auto, cannot connect',
+    mode: 'auto',
+    event: toolFailure('list_pages', 'Timeout'),
+    fallback: true,
+  },
+  {
+    name: 'auto, policy at navigation',
+    mode: 'auto',
+    event: toolFailure('new_page', 'Remote debugging disabled'),
+    fallback: true,
+  },
+  { name: 'auto, interaction error', mode: 'auto', event: toolFailure('click', 'Element missing') },
+];
+for (const { name, mode, event, fallback, preflightReason } of scenarios)
+  test(`${name}: investigation and resumed fixing use the selected tools without a token cap`, async (t) => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'perf-agent-'));
     const store = new Store(path.join(dir, 'state.db'));
     const previousPath = process.env.PATH;
@@ -31,6 +72,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   send({ id: message.id, result: message.method === 'thread/start' ? { thread: { id: 'thread' } } : {} });
   if (message.method !== 'turn/start') return;
   send({ method: 'turn/started', params: { turn: { id: 'turn' } } });
+  if (${Boolean(event)}) send(${JSON.stringify(event)});
   send({ method: 'thread/tokenUsage/updated', params: { tokenUsage: { total: { totalTokens: 5000000 } } } });
   send({ method: 'item/completed', params: { item: { type: 'agentMessage', text: JSON.stringify({
     status: 'ready', diagnosis: 'Observed repeated inventory requests', evidence: ['trace'], changes: [], uncertainties: []
@@ -60,7 +102,11 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     };
     store.create(incident);
     assert.equal('chrome' in agentConfig(incident).mcp_servers, true);
-    const session = new AgentSession(store, cfg);
+    const startWithChrome = mode !== 'telemetry-only' && !preflightReason;
+    const session = new AgentSession(store, cfg, {
+      mode: startWithChrome ? 'browser' : 'telemetry-only',
+      fallbackReason: preflightReason,
+    });
     const cancel = t.mock.method(session, 'cancel', async () => {});
     const result = await session.run(incident, 'Investigating', new AbortController().signal);
     assert.equal(result.status, 'ready');
@@ -76,20 +122,28 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       threads.map((request) => request.method),
       ['thread/start', 'thread/resume']
     );
-    for (const request of threads) {
+    for (const [idx, request] of threads.entries()) {
+      const browser = startWithChrome && (!idx || !fallback);
       assert.deepEqual(
         Object.keys(request.params.config.mcp_servers).sort(),
-        mode === 'browser' ? ['chrome', 'observability'] : ['observability']
+        browser ? ['chrome', 'observability'] : ['observability']
       );
       assert.equal(request.params.config.mcp_servers.observability.required, true);
-      if (mode === 'telemetry-only')
-        assert.match(request.params.developerInstructions, /Do not launch a browser/);
+      if (browser)
+        assert.equal(request.params.config.mcp_servers.chrome.required, mode === 'browser');
+      else assert.match(request.params.developerInstructions, /Do not launch a browser/);
     }
     const prompt = requests.find((request) => request.method === 'turn/start').params.input[0].text;
-    if (mode === 'telemetry-only') {
+    if (!startWithChrome) {
       assert.match(prompt, /telemetry-only mode/);
       assert.doesNotMatch(prompt, /Use Chrome DevTools MCP/);
-    } else assert.match(prompt, /Use Chrome DevTools MCP/);
+    } else assert.match(prompt, /use Chrome DevTools MCP/i);
+    assert.equal(
+      store.incident(incident.id).investigationMode,
+      startWithChrome && !fallback ? 'browser' : 'telemetry-only'
+    );
+    assert.equal(!!store.incident(incident.id).fallbackReason, !!fallback);
+    assert.equal(store.events().filter((e) => e.kind === 'fallback').length, fallback ? 1 : 0);
     assert.equal(store.incident(incident.id).tokens, 5000000);
     assert.equal(cancel.mock.callCount(), 0);
     assert.ok(store.events().some((event) => event.data.method === 'thread/tokenUsage/updated'));
