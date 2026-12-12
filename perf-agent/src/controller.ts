@@ -12,10 +12,19 @@ import {
   lstatSync,
 } from 'node:fs';
 import { Store, type Incident } from './state.ts';
-import { schema, local, root, urls, type Config, type InvestigationPlan } from './config.ts';
+import {
+  config,
+  schema,
+  local,
+  root,
+  urls,
+  type Config,
+  type InvestigationPlan,
+} from './config.ts';
 import { sample, jsonFetch, queries, type Sample } from './metrics.ts';
 import { evaluate, type AlertState } from './monitor.ts';
 import { Applications, Traffic, git, repo, compose } from './system.ts';
+import { selectInvestigation } from './preflight.ts';
 import { AgentSession } from './agent.ts';
 import { benchmark } from './benchmark.ts';
 import { publish } from './publish.ts';
@@ -37,7 +46,7 @@ export class Controller {
   token = randomUUID();
   onStop = async () => {};
   constructor(
-    private startupConfig: Config,
+    startupConfig: Config,
     public investigation: InvestigationPlan
   ) {
     this.cfg = schema.parse({ ...startupConfig, ...this.store.get('settings', {}) });
@@ -367,6 +376,11 @@ export class Controller {
     }
   }
   async reset() {
+    const next = config();
+    const plan =
+      next.investigationMode === this.cfg.investigationMode
+        ? this.investigation
+        : await selectInvestigation(next);
     this.abort?.abort();
     await this.agent.cancel();
     await this.workflow;
@@ -391,8 +405,9 @@ export class Controller {
     const archive = path.join(local, 'results', `state-${Date.now()}.sqlite`);
     this.store.db.exec(`VACUUM INTO '${archive.replaceAll("'", "''")}'`);
     this.store.reset();
-    this.cfg = this.startupConfig;
-    this.agent.cfg = this.cfg;
+    this.cfg = next;
+    this.investigation = plan;
+    this.agent = new AgentSession(this.store, next, plan);
     await this.deploy(await git(['rev-parse', 'demo-healthy']));
   }
   authenticated(req: http.IncomingMessage) {
