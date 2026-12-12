@@ -44,6 +44,13 @@ export async function preflight(
   await run('docker', ['--context', c.dockerContext, 'info', '--format', '{{.OperatingSystem}}']);
   await run('docker', ['--context', c.dockerContext, 'compose', 'version']);
   if (c.targetRemote) await run('gh', ['auth', 'status']);
+  return selectInvestigation(c, dependencies);
+}
+
+export async function selectInvestigation(
+  c: Config,
+  dependencies: Checks = { run, existsSync }
+): Promise<InvestigationPlan> {
   if (c.investigationMode === 'telemetry-only') return { mode: 'telemetry-only' };
   const problem = await browserProblem(dependencies);
   if (!problem) return { mode: 'browser' };
