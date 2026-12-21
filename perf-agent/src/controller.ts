@@ -15,6 +15,7 @@ import { Store, type Incident } from './state.ts';
 import {
   config,
   schema,
+  settingsSchema,
   local,
   root,
   urls,
@@ -29,7 +30,15 @@ import { AgentSession } from './agent.ts';
 import { benchmark } from './benchmark.ts';
 import { publish } from './publish.ts';
 import { requireInvestigationEvidence } from './evidence.ts';
+import { listModels, validateSelection, type ModelOption } from './models.ts';
 export class Controller {
+  private catalog?: Promise<ModelOption[]>;
+  models() {
+    return (this.catalog ??= listModels().catch((error) => {
+      this.catalog = undefined;
+      throw error;
+    }));
+  }
   store = new Store(path.join(local, 'state.sqlite'));
   resultsDirectory = path.join(local, 'results');
   cfg: Config;
@@ -357,14 +366,19 @@ export class Controller {
           this.store.save(i);
           break;
         }
-        case 'settings':
+        case 'settings': {
+          const patch = settingsSchema.parse(body);
+          const next = schema.parse({ ...this.cfg, ...patch });
+          if ('model' in patch || 'effort' in patch || 'serviceTier' in patch)
+            validateSelection(next, await this.models());
           if (this.workflow || this.store.all().some((i) => !i.recovered))
-            throw new Error('Monitoring settings are locked during an incident');
-          this.cfg = schema.parse({ ...this.cfg, thresholdMs: Number(body.thresholdMs) });
-          this.agent.cfg = this.cfg;
-          this.store.set('settings', { thresholdMs: this.cfg.thresholdMs });
-          this.store.set('alert', { latched: false, cooldownUntil: 0 });
+            throw new Error('Settings are locked during an incident');
+          this.store.set('settings', { ...this.store.get('settings', {}), ...patch });
+          this.cfg = next;
+          this.agent.cfg = next;
+          if ('thresholdMs' in patch) this.store.set('alert', { latched: false, cooldownUntil: 0 });
           break;
+        }
         case 'reset':
           await this.reset();
           break;
@@ -475,6 +489,11 @@ export class Controller {
         }
         await this.action(url.pathname.replace('/api/', ''), body);
         res.end(JSON.stringify(this.state()));
+        return;
+      }
+      if (url.pathname === '/api/models') {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(await this.models()));
         return;
       }
       if (url.pathname === '/api/state') {

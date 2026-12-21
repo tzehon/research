@@ -26,7 +26,9 @@ export const schema = z.object({
   benchmarkRps: z.number().min(1).max(30),
   benchmarkRounds: z.number().int().min(2).max(6),
   minimumImprovement: z.number().gt(0).lt(1),
-  model: z.string().nullable(),
+  model: z.string().min(1).nullable(),
+  effort: z.string().min(1).nullable().default(null),
+  serviceTier: z.string().min(1).nullable().default(null),
   targetRemote: z
     .string()
     .regex(
@@ -36,6 +38,11 @@ export const schema = z.object({
   targetBase: z.string().regex(/^[\w./-]+$/),
   dockerContext: z.string().regex(/^[\w-]+$/),
 });
+export const settingsSchema = schema
+  .pick({ thresholdMs: true, model: true, effort: true, serviceTier: true })
+  .partial()
+  .strict()
+  .refine((patch) => Object.keys(patch).length > 0, 'No settings supplied');
 export type Config = z.infer<typeof schema>;
 export function config(): Config {
   const read = (f: string) => JSON.parse(readFileSync(path.join(root, f), 'utf8'));

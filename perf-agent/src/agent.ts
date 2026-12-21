@@ -328,6 +328,8 @@ export class AgentSession {
         'turn/start',
         {
           threadId: i.threadId,
+          ...(this.cfg.effort && { effort: this.cfg.effort }),
+          ...(this.cfg.serviceTier && { serviceTierForTurn: this.cfg.serviceTier }),
           input: [{ type: 'text', text: task, text_elements: [] }],
           cwd: i.worktree,
           approvalPolicy: 'on-request',

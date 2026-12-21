@@ -97,6 +97,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       // Old local overrides must not reinstate the removed cap.
       tokenBudget: 1,
       investigationMode: mode,
+      ...(mode === 'browser' && { model: 'test-model', effort: 'high', serviceTier: 'priority' }),
     });
     const incident: Incident = {
       id: 'high-usage',
@@ -139,8 +140,15 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       threads.map((request) => request.method),
       ['thread/start', 'thread/resume']
     );
+    const turns = requests.filter((request) => request.method === 'turn/start');
+    assert.equal(turns.length, 2);
+    for (const { params } of turns) {
+      assert.equal(params.effort, mode === 'browser' ? 'high' : undefined);
+      assert.equal(params.serviceTierForTurn, mode === 'browser' ? 'priority' : undefined);
+    }
     for (const [idx, request] of threads.entries()) {
       const browser = startWithChrome && (!idx || !fallback);
+      assert.equal(request.params.model, mode === 'browser' ? 'test-model' : null);
       assert.deepEqual(
         Object.keys(request.params.config.mcp_servers).sort(),
         browser ? ['chrome', 'observability'] : ['observability']
