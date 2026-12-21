@@ -62,6 +62,8 @@ The full workflow has been verified on OrbStack. Colima is accepted by the launc
 
 The command checks prerequisites and port ownership, prepares an independent local application repository, builds the dashboard, starts the project’s Compose services and local processes, waits for readiness, and opens an authenticated dashboard URL. Leave that terminal running.
 
+On **Overview**, choose a **Model**, **Reasoning effort**, and **Speed** under **Codex settings**, then click **Apply**. Choices come from the local Codex app-server. Changing models resets effort and speed to their defaults. Fast can increase usage. Settings apply to both investigation and fixing, lock during an unresolved incident, and survive controller restarts until you reset the demo.
+
 1. Click **Start Traffic**. Wait for a healthy, sufficiently sampled p95.
 2. Click **Deploy Regression**. The blue **Regression deployed** marker shows when code changed. The orange **Incident opened** marker shows when p95 stayed above the threshold long enough for Codex to start. Hover over the plot or focus it and use the arrow keys to inspect a sample.
 3. Open **Investigation** for Codex tool events, logs, traces and any available browser captures.

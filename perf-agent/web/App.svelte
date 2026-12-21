@@ -1,6 +1,7 @@
 <script lang="ts">
   import { successfulTool, telemetryTools } from '../src/tools.ts';
   import { onMount } from 'svelte';
+  import AgentSettings from './AgentSettings.svelte';
   import LatencyChart from './LatencyChart.svelte';
   import Icon from './Icon.svelte';
   import type { SavedRunSummary } from '../src/state.ts';
@@ -19,6 +20,14 @@
     trace: any = null;
   const tabs = ['Overview', 'Investigation', 'Fix & Verification'];
   $: incident = state?.incidents?.[0];
+  $: settingsLocked = !!state?.workflowActive || (!!incident && !incident.recovered);
+  $: settingsKey = JSON.stringify([
+    state?.runId,
+    state?.config.model,
+    state?.config.effort,
+    state?.config.serviceTier,
+    settingsLocked,
+  ]);
   let editing = false;
   const qualities: Record<string, string> = {
     healthy: 'Within threshold',
@@ -104,7 +113,7 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
       updateState(data);
-      if (name === 'settings') editing = false;
+      if (name === 'settings' && 'thresholdMs' in body) editing = false;
     } catch (e) {
       error = String(e);
     } finally {
@@ -442,7 +451,7 @@
         <div class="metric">
           <div class="label">
             <Icon name="threshold" />Alert threshold
-            {#if !savedView && (!incident || incident.recovered)}
+            {#if !savedView && !settingsLocked}
               <button
                 class="edit"
                 aria-label="Edit threshold"
@@ -456,7 +465,7 @@
               </button>
             {/if}
           </div>
-          {#if editing && !savedView && (!incident || incident.recovered)}
+          {#if editing && !savedView && !settingsLocked}
             <form
               class="edit-form"
               onsubmit={(e) => {
@@ -492,6 +501,15 @@
           <p>HTTP 5xx responses</p>
         </div>
       </section>
+      {#key settingsKey}
+        <AgentSettings
+          config={state.config}
+          saved={savedView}
+          locked={settingsLocked}
+          pending={!!pending || state.busy}
+          apply={(selection) => action('settings', selection)}
+        />
+      {/key}
       <LatencyChart
         history={state.history || []}
         {events}
