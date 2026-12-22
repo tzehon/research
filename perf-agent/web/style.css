@@ -242,11 +242,28 @@ nav button[aria-current]::after {
   flex: 1;
   font-size: 13px;
 }
-#runs a {
-  display: block;
-  padding: 12px 0 0;
+.saved-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
   margin-top: 14px;
   border-top: 1px solid var(--line);
+}
+.saved-row button {
+  padding: 8px 10px;
+}
+.saved-row button:enabled,
+#runs [role='alert'] {
+  color: #a1342b;
+}
+.saved-row button:enabled:hover {
+  background: #fff2ef;
+  border-color: #eec4bc;
+}
+#runs a {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
   font-weight: 590;
 }

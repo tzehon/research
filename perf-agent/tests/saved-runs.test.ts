@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Store } from '../src/state.ts';
@@ -143,6 +143,30 @@ test('saving rejects active work, invalid names and empty runs', () => {
   }
 });
 
+test('deleting a saved run removes only its own evidence and survives restart', (t) => {
+  const f = fixture();
+  t.after(f.cleanup);
+  const c = f.controller;
+  const first = c.saveRun('Same name');
+  const second = c.saveRun('Same name');
+  const live = c.state();
+  const copy = (id: string) => path.join(c.resultsDirectory, `saved-${id}-rehearsal`);
+  assert.ok(existsSync(copy(first.id)));
+  assert.equal(c.deleteSavedRun(first.id), true);
+  assert.equal(c.deleteSavedRun(first.id), false);
+  assert.equal(existsSync(copy(first.id)), false);
+  for (const dir of [copy(second.id), path.join(c.resultsDirectory, 'rehearsal')])
+    assert.equal(readFileSync(path.join(dir, 'PR.md'), 'utf8'), 'Original evidence');
+  c.store.close();
+  c.store = new Store(path.join(f.dir, 'state.sqlite'));
+  assert.deepEqual(c.state(), live);
+  assert.deepEqual(
+    c.store.savedRuns().map((run) => run.id),
+    [second.id]
+  );
+  assert.equal(c.store.savedRun(first.id), undefined);
+});
+
 test('saved-run HTTP routes require authentication and keep snapshots separate from live state', async () => {
   const f = fixture();
   const c = f.controller;
@@ -151,7 +175,7 @@ test('saved-run HTTP routes require authentication and keep snapshots separate f
   const port = (server.address() as any).port;
   const request = (
     pathname: string,
-    options: { method?: string; body?: string } = {},
+    options: { method?: string; body?: string; origin?: string } = {},
     auth = true
   ) =>
     new Promise<Response>((resolve, reject) => {
@@ -161,6 +185,7 @@ test('saved-run HTTP routes require authentication and keep snapshots separate f
           method: options.method || 'GET',
           headers: {
             Host: '127.0.0.1:4310',
+            ...(options.origin ? { Origin: options.origin } : {}),
             ...(auth ? { Authorization: 'Bearer 00000000-0000-0000-0000-000000000000' } : {}),
           },
         },
@@ -192,6 +217,19 @@ test('saved-run HTTP routes require authentication and keep snapshots separate f
     const evidence = snapshot.events[0].data.files[0].url;
     assert.equal((await request(evidence, {}, false)).status, 401);
     assert.equal(await (await request(evidence)).text(), 'Original evidence');
+    const url = `/api/runs/${saved.id}`;
+    assert.equal((await request(url, { method: 'DELETE' }, false)).status, 401);
+    assert.equal(
+      (await request(url, { method: 'DELETE', origin: 'https://example.org' })).status,
+      400
+    );
+    assert.equal((await request('/api/runs', { method: 'DELETE' })).status, 404);
+    const deleted = await request(url, { method: 'DELETE', origin: 'http://127.0.0.1:4310' });
+    assert.equal(deleted.status, 200);
+    assert.deepEqual(await deleted.json(), []);
+    assert.equal((await request(url)).status, 404);
+    assert.equal((await request(url, { method: 'DELETE' })).status, 404);
+    assert.equal((await request(evidence)).ok, false);
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));

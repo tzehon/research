@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  rmSync,
   copyFileSync,
   statSync,
   lstatSync,
@@ -141,6 +142,21 @@ export class Controller {
     };
     this.store.saveRun(run);
     return { id: run.id, name: run.name, savedAt: run.savedAt, status: run.status };
+  }
+  deleteSavedRun(id: string) {
+    const run = this.store.savedRun(id);
+    if (!run) return false;
+    const directories = Object.entries(run.state.evidenceDirectories ?? {}).map(
+      ([incident, directory]) => {
+        if (directory !== `saved-${id}-${incident}` || !/^[\w.-]+$/.test(directory))
+          throw new Error('Invalid saved evidence directory');
+        return path.join(this.resultsDirectory, directory);
+      }
+    );
+    // Keep the record until cleanup succeeds so a failed deletion can be retried.
+    for (const directory of directories) rmSync(directory, { recursive: true, force: true });
+    this.store.deleteSavedRun(id);
+    return true;
   }
   async tick() {
     if (this.closing || this.tickBusy || this.busy) return;
@@ -457,12 +473,21 @@ export class Controller {
           return;
         }
       }
-      if (req.method === 'POST') {
+      if (req.method === 'POST' || req.method === 'DELETE') {
         if (
           req.headers.origin &&
           ![urls.dashboard, 'http://localhost:4310'].includes(req.headers.origin)
         )
           throw new Error('Cross-origin mutation denied');
+        if (req.method === 'DELETE') {
+          const match = /^\/api\/runs\/([^/]+)$/.exec(url.pathname);
+          res.setHeader('Content-Type', 'application/json');
+          if (!match || !this.deleteSavedRun(match[1])) {
+            res.writeHead(404);
+            res.end(JSON.stringify({ error: 'Saved run not found' }));
+          } else res.end(JSON.stringify(this.store.savedRuns()));
+          return;
+        }
         let raw = '';
         for await (const chunk of req) {
           raw += chunk;

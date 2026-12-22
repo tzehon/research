@@ -8,6 +8,7 @@
   let savedRun: SavedRunSummary | null = null,
     savedRuns: SavedRunSummary[] = [],
     runName = '',
+    deleteError = '',
     savedView = new URLSearchParams(location.search).has('run');
   let state: any = null,
     events: any[] = [],
@@ -134,6 +135,27 @@
     const data = await r.json();
     if (!r.ok) throw new Error(data.error);
     savedRuns = data;
+  }
+  async function deleteRun(run: SavedRunSummary) {
+    if (savedView || pending) return;
+    if (
+      !confirm(
+        `Delete “${run.name}” and its saved evidence? This cannot be undone. The live run will be unchanged.`
+      )
+    )
+      return;
+    pending = 'Delete run';
+    deleteError = '';
+    try {
+      const response = await fetch('/api/runs/' + encodeURIComponent(run.id), { method: 'DELETE' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      savedRuns = data;
+    } catch (e) {
+      deleteError = String(e);
+    } finally {
+      pending = '';
+    }
   }
   async function saveRun() {
     if (savedView) return;
@@ -290,6 +312,7 @@
         id="runs"
         popover="auto"
         ontoggle={(e) => {
+          deleteError = '';
           if (e.newState === 'open') void refreshRuns().catch((e) => (error = String(e)));
         }}
       >
@@ -321,12 +344,22 @@
             <p>You can save a run once the investigation finishes.</p>
           {/if}
         {/if}
-        {#each savedRuns as run}
-          <a href={`/?run=${run.id}`} target="_blank" rel="noreferrer">
-            {run.name}
-            <Icon name="external" size={14} />
-            <small>{new Date(run.savedAt).toLocaleString()} · {run.status}</small>
-          </a>
+        {#if deleteError}<p role="alert">{deleteError}</p>{/if}
+        {#each savedRuns as run (run.id)}
+          <div class="saved-row">
+            <a href={`/?run=${run.id}`} target="_blank" rel="noreferrer">
+              {run.name}
+              <Icon name="external" size={14} />
+              <small>{new Date(run.savedAt).toLocaleString()} · {run.status}</small>
+            </a>
+            {#if !savedView}
+              <button
+                aria-label={`Delete saved run ${run.name}`}
+                disabled={!!pending}
+                onclick={() => deleteRun(run)}>Delete</button
+              >
+            {/if}
+          </div>
         {:else}
           <p>No saved runs yet.</p>
         {/each}

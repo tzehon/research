@@ -107,6 +107,9 @@ export class Store {
       .prepare('INSERT INTO saved_runs VALUES (?,?,?,?,?)')
       .run(run.id, run.name, run.savedAt, run.status, JSON.stringify(run));
   }
+  deleteSavedRun(id: string) {
+    this.db.prepare('DELETE FROM saved_runs WHERE id=?').run(id);
+  }
   savedRuns(): SavedRunSummary[] {
     return this.db
       .prepare(
