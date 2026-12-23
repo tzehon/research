@@ -83,31 +83,90 @@ npm run demo:reset   # healthy baseline; archive incident state; preserve all so
 
 Ctrl+C performs the same owned-process cleanup as stop. Offline reset removes **only** this Compose project's database/telemetry volumes and clears its active SQLite state after archiving it. The read-only application fixture is recreated on the next start. Online reset transactionally reseeds the owned database fixture, retains telemetry history, deploys a fresh healthy instance, clears the dashboard’s active incident state, and archives previous state. It does not remove application worktrees, local branches, PRs, or remote branches. Application evidence under `.local/results/` is preserved. Reset requires an explicit click/command; it is never performed on startup.
 
+## Independent validation
+
+**Codex edits one Git worktree. The controller tests two separate snapshots.** A worktree is a folder where Codex can edit the app on a branch created for this incident. The controller checks the changes, commits the patch and starts two Node processes on your Mac.
+
+- The **baseline** runs the slow commit that triggered the incident.
+- The **candidate** runs that same code with the proposed fix.
+
+Both read the same PostgreSQL data in Docker. The monitored storefront on port 4100 keeps serving traffic while the controller tests the two copies.
+
+```mermaid
+flowchart TD
+  accTitle: How the controller tests a proposed fix
+  accDescr: Codex edits one worktree. The controller launches separate baseline and candidate snapshots. Both must pass search checks before the controller compares latency. A failed check blocks deployment. After a pass you can deploy locally and monitor recovery.
+  A["Slow storefront commit"] -->|Create one Git worktree| W["Codex edits search.mjs<br/>in the incident worktree"]
+  W -->|Controller checks the diff| P["Patched commit"]
+  subgraph Test["Test copies on the Mac"]
+    B["Baseline · port 4102<br/>Node · slow revision"]
+    C["Candidate · port 4101<br/>Node · patched revision"]
+  end
+  A -->|Export original snapshot| B
+  P -->|Export patched snapshot| C
+  B --> Q["Run six search cases<br/>on each version"]
+  C --> Q
+  Q -->|Pass| R["Compare client p95 in<br/>alternating HTTP runs"]
+  Q -->|Fail| X["Blocked<br/>Storefront unchanged"]
+  R -->|Fail| X
+  R -->|Pass| V["PR Ready<br/>Review the evidence"]
+  V -->|You deploy locally| M["Check server p95 on<br/>the new deployment · 4100"]
+```
+
+### What gets isolated
+
+The controller keeps these folders under `perf-agent/.local/` on your Mac. It limits Codex writes to the worktree.
+
+| Folder                      | Purpose                                                                                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `application/`              | The demo app's own Git repository holds the original and patched commits.                                                                          |
+| `worktrees/<incident-id>/`  | Codex edits `src/search.mjs` here. The [controller](src/controller.ts), its tests, the data and the benchmark settings stay outside this folder.   |
+| `releases/<deployment-id>/` | The [launcher](src/system.ts) extracts each commit with `git archive` into its own directory. It checks each process’s deployment ID at `/health`. |
+
+The controller accepts only a change to `src/search.mjs`. It rejects symlinks at that path and untracked files that Git does not ignore. Later edits to the worktree leave the running snapshots unchanged.
+
+**What stays shared?** All three app processes share the Mac and a read-only catalog of 48 products. The database adds a 12 ms delay to each warehouse stock query. Other activity on the Mac can affect timings. The candidate runs with host access, so use trusted code.
+
+### What counts as a pass
+
+The controller checks both versions with six searches covering empty, matching, no-match, lowercase and SQL-like inputs. It then measures `/api/products` over HTTP **one version at a time**. With the [demo defaults](config/demo.json), it tests the baseline first in rounds 1 and 3 and the candidate first in round 2. Each version gets an 8-second warm-up before each 20-second measurement at 8 requests per second.
+
+| Check       | Required result with the default settings                                                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Correctness | Both versions return HTTP 200 and exactly the expected products, order and fields for all six searches. The controller builds the expected results independently. |
+| Load        | Each measurement completes at least 144 of 160 planned requests (90%), with zero errors and zero skipped requests.                                                |
+| Speed       | Candidate p95 is at least 30% lower overall and **more than 15% lower in every round** compared with the baseline.                                                |
+
+The [benchmark](src/benchmark.ts) times requests from the client, including reading the response. It calculates **client p95** from the combined latency histogram for each version. One weak round can block a patch even if the overall speedup looks good. Open **Full methodology and results** in **Fix & Verification** or read `.local/results/<incident-id>/benchmark.json` for the measurements.
+
+**PR Ready** means the local checks passed, even if GitHub is off or publishing failed. The controller prepares `PR.md` alongside the results. You can review it under **PR evidence** before deploying.
+
+**Recovery** requires new **server p95** measurements after you deploy. For example, a drop from 500 ms to 300 ms in every benchmark round would pass the speed check. If the deployed storefront then reports 300 ms, it is still above the default alert threshold of 180 ms. The [monitor](src/monitor.ts) needs fresh readings below 126 ms for 20 seconds to confirm recovery.
+
 ## Architecture
 
 ```mermaid
-flowchart LR
-  UI[Svelte dashboard :4310] --> C[TypeScript controller + SQLite]
-  T[Real HTTP load] --> A[Deployed storefront :4100]
-  A --> DB[(Local PostgreSQL fixture)]
-  A --> O[OTel collector / Prometheus / Loki / Tempo]
-  O --> G[Local Grafana :3001]
-  C --> O
-  C --> R[Codex app-server over stdio]
-  R --> M[Read-only telemetry MCP]
-  R --> B[Optional Chrome DevTools MCP + dedicated profile]
-  R --> W[One git worktree per incident]
-  C --> V[Independent correctness + alternating benchmarks]
-  V --> BASE[Affected baseline :4102]
-  V --> CAND[Candidate :4101]
-  BASE --> DB
-  CAND --> DB
-  C --> GH[Optional draft GitHub PR]
+flowchart TD
+  accTitle: Where the storefront, controller and supporting services run
+  accDescr: On the Mac, the controller sends traffic to a deployed storefront and starts Codex to edit a separate Git worktree. Docker runs PostgreSQL and the telemetry services. The controller reads latency and Codex queries telemetry through a read-only tool.
+  subgraph Mac["On your Mac"]
+    UI["Dashboard · 4310"] --> C["Controller + SQLite"]
+    C -->|Sends traffic| A["Storefront · 4100<br/>Deployed snapshot"]
+    C -->|Starts| R["Codex app-server"]
+    R -->|Edits| W["Git worktree<br/>One per incident"]
+    R --> T["Read-only MCP"]
+  end
+  subgraph Docker["Docker"]
+    DB[("PostgreSQL")]
+    O["OpenTelemetry + Grafana<br/>Prometheus · Loki · Tempo"]
+  end
+  A -->|SQL| DB
+  A ---->|Telemetry| O
+  T -->|Reads| O
+  C -->|Checks p95| O
 ```
 
-The controller and storefront run as native Node processes on the Mac. PostgreSQL and `grafana/otel-lgtm:0.36.0` run in the configured OrbStack or Colima Docker engine. No `platform: linux/amd64` override is used; Docker selects native arm64 images. Grafana provisioning, collector configuration, fixtures, scenario revisions, benchmark definitions and controller settings live outside the agent's writable application worktree.
-
-The bundled app is a deterministic 48-product storefront. The fixture models a warehouse round-trip with one **12ms database-side delay per stock query**, identical for every revision. The prepared regression changes query behavior in application source; it is not a telemetry override or runtime feature flag. Exact p95 values vary with hardware and contention. The agent receives the incident, telemetry tools, browser tools (when enabled) and current source, with no prewritten diagnosis or solution in its prompt.
+The controller monitors the storefront and starts an investigation when latency stays high. Codex queries metrics, logs and traces through a read-only Model Context Protocol (MCP) server. With Chrome enabled, it can also inspect the storefront and Grafana (port 3001). The [validation diagram](#independent-validation) shows the two extra Node processes that the controller starts to test the patch.
 
 ### Monitoring semantics
 
@@ -159,14 +218,6 @@ With browser evidence enabled, the controller requires visits to the storefront 
 - The configured allowlist of local browser tools is pre-authorized; telemetry tools are annotated read-only. Requests for additional permission escalation are **declined**, recorded, and move the incident to Blocked; there is no automatic full-access approval. Unknown server requests receive an error. Cancellation uses `turn/interrupt`, then shuts down the owned app-server.
 - Default limits: 15 minutes and maximum two workflow attempts. Token usage is recorded and displayed without a token budget cap. A timer interrupts investigation turns that exceed the time budget.
 - Restarts preserve unfinished work and show Blocked. **Retry same incident** resumes the saved phase/thread. A thread-start intent with no recoverable ID blocks rather than risk duplicate model work. No automatic replay of uncertain side effects. Reset starts a new incident instead of silently reusing a failed one.
-
-### Independent validation
-
-The controller checks that only `src/search.mjs` changed, commits the candidate, and launches immutable git snapshots of the affected baseline and candidate. Both use the same read-only fixture and identical runtime settings. Neither replaces the monitored app.
-
-Correctness checks compare all returned products and fields with independently constructed expected results across empty, matching, no-match, case-insensitive and SQL-like search inputs. Performance runs use real HTTP with a fixed offered rate, warm-up before each run and alternating baseline/candidate ordering. Three 20s measurement rounds per version follow 8s warm-ups. Existing monitored traffic remains unchanged. A run with errors, missed load slots or insufficient samples fails. The aggregate candidate p95 must improve by at least 30%, and every matched round must improve by at least 15%.
-
-Benchmark percentiles use cumulative **client-observed** duration histograms aggregated across rounds. They are explicitly separate from the deployed app's **server-observed** histogram. Results are not averaged percentiles and are not described as production recovery. A passing local candidate is not proof of recovery until it is deployed locally and fresh monitor samples recover.
 
 ## Configure a separate GitHub application repository
 
