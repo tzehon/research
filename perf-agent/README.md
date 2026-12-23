@@ -4,7 +4,7 @@ Deploy a regression in a local storefront and watch Codex investigate slow produ
 
 [Run the demo](#quick-start) · [How validation works](#independent-validation) · [Architecture](#architecture) · [Presenter script](docs/PRESENTER.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-In [one recorded run](docs/VERIFICATION.md), a trace showed a product query followed by 24 separate inventory queries. Codex batched the inventory lookups. Both versions passed all six search checks. In the benchmark, **p95 latency fell from 490.7 ms to 45.3 ms**. That means about 95% of requests to the patched version finished in 45.3 ms or less. Results vary with the patch and local load.
+In [one recorded run](docs/VERIFICATION.md), a trace showed a product query followed by 24 separate inventory queries. Codex batched the inventory lookups. Both versions passed all six search checks, and **estimated p95 latency fell from 490.7 ms to 45.3 ms**. The benchmark uses a histogram of response times to estimate the 95th percentile (p95). Results vary with the patch and local load.
 
 ## Quick start
 
@@ -97,7 +97,7 @@ The controller checks both versions with six searches covering empty, matching, 
 | Load        | Each measurement completes at least 144 of 160 planned requests (90%), with zero errors and zero skipped requests.                                                |
 | Speed       | Candidate p95 is at least 30% lower overall and **more than 15% lower in every round** compared with the baseline.                                                |
 
-The [benchmark](src/benchmark.ts) times requests from the client, including reading the response. It calculates **client p95** from the combined latency histogram for each version. One weak round can block a patch even if the overall speedup looks good. Open **Full methodology and results** in **Fix & Verification** or read `.local/results/<incident-id>/benchmark.json` for the measurements.
+The [benchmark](src/benchmark.ts) times requests from the client, including reading the response. It combines each version's histogram buckets across rounds and [interpolates](src/metrics.ts) to estimate **client p95**. One weak round can block a patch even if the overall speedup looks good. Open **Full methodology and results** in **Fix & Verification** or read `.local/results/<incident-id>/benchmark.json` for the measurements.
 
 **PR Ready** means the local checks passed, even if GitHub is off or publishing failed. The controller prepares `PR.md` alongside the results. You can review it under **PR evidence** before deploying.
 
