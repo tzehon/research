@@ -22,7 +22,12 @@ npm run demo:preflight
 npm run demo
 ```
 
-Leave the terminal open. The launcher prepares a separate Git repository for the bundled app, starts the services and opens the dashboard. The first launch can take a few minutes to download images. If the dashboard doesn't open, use the private launch URL printed in the terminal.
+Leave the terminal open. The launcher prepares a separate Git repository for the bundled app, starts the services and opens the dashboard. The first launch can take a few minutes to download images.
+
+If the dashboard doesn't appear, check the terminal.
+
+- **If the demo is still running**, open the private launch URL printed in that terminal.
+- **If the macOS `open` command fails**, the launcher stops the demo. Run `PERF_NO_OPEN=1 npm run demo` to skip automatic browser launch, then open the **new** URL.
 
 ### Run your first incident
 
