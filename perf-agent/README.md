@@ -1,87 +1,47 @@
 # pulse · a local performance agent
 
-A runnable, visual performance-agent lab. A real storefront slows down, real telemetry crosses a sustained p95 threshold, and **Codex app-server** investigates and edits an isolated application worktree. A deterministic controller—not the model—tests a separate candidate and optionally publishes a draft GitHub PR.
+Deploy a regression in a local storefront and watch Codex investigate slow product searches. Codex follows metrics, logs and traces to the code and proposes a patch. A separate controller checks that the patch still returns the right products and measures the speedup. **You decide when to deploy the fix locally.**
 
-Everything except Codex inference and optional GitHub operations runs on your Mac. No hosted observability, daemon installation, OS scheduler, or cloud job.
+[Run the demo](#quick-start) · [How validation works](#independent-validation) · [Architecture](#architecture) · [Presenter script](docs/PRESENTER.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+In [one recorded run](docs/VERIFICATION.md), a trace showed a product query followed by 24 separate inventory queries. Codex batched the inventory lookups. Both versions passed all six search checks. In the benchmark, **p95 latency fell from 490.7 ms to 45.3 ms**. That means about 95% of requests to the patched version finished in 45.3 ms or less. Results vary with the patch and local load.
 
 ## Quick start
 
-Requirements:
+On an Apple Silicon Mac, install Git, Node.js 24–26, npm, Codex CLI 0.155.1 or newer, and the Docker CLI with Compose v2 or newer. Start [OrbStack](https://docs.orbstack.dev/install) (the tested default) or [configure Colima](#choose-a-container-runtime) first.
 
-- Apple Silicon Mac, **OrbStack or Colima** (Docker runtime); Docker CLI with the `docker compose` plugin (v2 or newer).
-- Node.js 24–26 and npm; Git; optional Google Chrome 149+ in `/Applications` for browser evidence. The default mode works with remote debugging disabled.
-- **Codex CLI 0.155.1 or newer**, authenticated with `codex login`. The checked-in protocol schemas document the baseline version used to build this project.
-- Optional GitHub CLI `gh`, authenticated with `gh auth login`, and an explicitly configured application repository.
-- Allow memory for the container stack plus native Node and Chrome processes; the Colima setup below allocates 6 GiB to its VM. Initial image downloads require internet.
+The demo runs locally and sends selected evidence to OpenAI for Codex inference. Use a trusted network because the storefront listens on all host interfaces. [Chrome](#investigation-modes) and [GitHub publishing](#configure-a-separate-github-application-repository) are optional.
 
-### Choose a container runtime
-
-**OrbStack (default)**: [Install OrbStack](https://docs.orbstack.dev/install), open it, and finish its setup. Check that its Docker engine and Compose plugin are available:
-
-```sh
-docker --context orbstack info
-docker --context orbstack compose version
-```
-
-The demo defaults to `dockerContext: "orbstack"`; no local configuration is needed.
-
-**Colima**: [Install Colima and the Docker tools](https://colima.run/docs/installation/). With Homebrew:
-
-```sh
-brew install colima docker docker-compose
-colima start --runtime docker --cpus 4 --memory 6
-docker --context colima info
-docker --context colima compose version
-```
-
-If Docker cannot find `compose`, follow the [Homebrew plugin configuration instructions](https://formulae.brew.sh/formula/docker-compose) to add Homebrew's CLI plugin directory to your existing `~/.docker/config.json`. Preserve any existing settings. Start with 4 CPUs and 6 GiB of VM memory for this demo, leaving additional host memory for Node and Chrome.
-
-From the checked-out project directory, create the ignored local configuration:
+From the repository root, enter `perf-agent/`. Run all subsequent commands from there.
 
 ```sh
 cd perf-agent
-cp -n config/local.example.json config/local.json
-```
-
-Edit `config/local.json` and set `"dockerContext": "colima"`. For a named Colima profile, use its exact context from `docker context ls`, such as `colima-demo`. Keep the checkout under your home directory, which Colima shares by default, or configure a Colima mount for its location. The collector uses `host.docker.internal` to scrape the native Mac app; retain Colima's default mapping for that hostname.
-
-Both runtimes work through the configured Docker context without an environment override. Every Docker command uses that explicit context; changing the global Docker context does not change the demo's selection. To switch engines, run `npm run demo:stop` **before** changing `dockerContext`, then start the other engine. Images and database/telemetry volumes are separate per engine; local investigation state and evidence remain in `.local`.
-
-### Install and launch
-
-From `perf-agent/`, with either runtime running:
-
-```sh
 npm ci
 codex login
 npm run demo:preflight
 npm run demo
 ```
 
-The full workflow has been verified on OrbStack. Colima is accepted by the launcher and uses the same Compose stack, but has not yet received an end-to-end verification run. The launcher still requires macOS; Linux and Windows need platform-specific changes.
+Leave the terminal open. The launcher prepares a separate Git repository for the bundled app, starts the services and opens the dashboard. The first launch can take a few minutes to download images. If the dashboard doesn't open, use the private launch URL printed in the terminal.
 
-The command checks prerequisites and port ownership, prepares an independent local application repository, builds the dashboard, starts the project’s Compose services and local processes, waits for readiness, and opens an authenticated dashboard URL. Leave that terminal running.
+### Run your first incident
 
-On **Overview**, choose a **Model**, **Reasoning effort**, and **Speed** under **Codex settings**, then click **Apply**. Choices come from the local Codex app-server. Changing models resets effort and speed to their defaults. Fast can increase usage. Settings apply to both investigation and fixing, lock during an unresolved incident, and survive controller restarts until you reset the demo.
+1. **Start Traffic** on **Overview**. Wait for the p95 latency card to say **Within threshold**. The first few samples may show **Insufficient data**.
+2. Click **Deploy Regression**. The blue **Regression deployed** marker shows when the code changed. With the defaults, the orange **Incident opened** marker appears after server p95 stays above 180 ms for 20 seconds with enough fresh samples.
+3. Open **Investigation**. Follow the tool calls and look for repeated database queries in a request trace. Compare what you see with the diagnosis.
+4. Open **Fix & Verification**. Review the patch and compare **Affected baseline** with **Candidate**. The benchmark alone takes about three minutes. If you see **Blocked**, read the error in **Investigation** before [retrying](docs/TROUBLESHOOTING.md).
+5. When the status reaches **PR Ready** and the button becomes available, click **Deploy Candidate Locally**. Keep traffic running. With the defaults, server p95 must stay below 126 ms for 20 seconds. Look for **Fresh monitored measurements confirm local recovery** in **Fix & Verification**.
 
-1. Click **Start Traffic**. Wait for a healthy, sufficiently sampled p95.
-2. Click **Deploy Regression**. The blue **Regression deployed** marker shows when code changed. The orange **Incident opened** marker shows when p95 stayed above the threshold long enough for Codex to start. Hover over the plot or focus it and use the arrow keys to inspect a sample.
-3. Open **Investigation** for Codex tool events, logs, traces and any available browser captures.
-4. Open **Fix & Verification** for the patch and baseline/candidate measurements.
-5. After independent validation, click **Deploy Candidate Locally**. Recovery is confirmed only after fresh deployed-app measurements cross the recovery band for the configured duration.
+To repeat the demo, [save the run](#save-stop-or-reset-a-run) if you want to revisit its dashboard, then click **Reset Demo** on **Overview**. To stop, press **Ctrl+C** in the terminal.
 
-For presentations, finish a rehearsal, open **Saved runs**, enter a name and click **Save Run**. Open the saved run in a separate tab, then reset the live demo and start a fresh run. The saved tab has its own bookmarkable URL and stays fixed while the live tab runs. Snapshots retain the displayed chart and settings, full agent/tool event history, diagnosis, patch, verification results, and copies of evidence files across resets and controller restarts. Saving is available once the workflow and controls finish, including blocked outcomes; it does not imply a successful fix. Saved views are read-only, with live telemetry queries and deployment controls disabled. The local controller must be running to reopen them; after a restart, authorize the browser with the new launch link first.
+<details>
+<summary>Optional model and chart controls</summary>
 
-To remove a snapshot, open **Saved runs** on the live dashboard, click **Delete** beside the run, and confirm. This removes the saved run and its evidence copies. The live investigation, other snapshots, and previous database archives stay intact.
+Before deploying the regression, select **Model**, **Reasoning effort** and **Speed** in **Codex settings** on Overview, then click **Apply**. The local Codex app-server supplies the choices. Changing models resets effort and speed to their defaults. Fast can increase usage. Settings apply to investigation and fixing, lock during an unresolved incident and survive restarts until reset.
 
-The controller never switches off traffic, loosens tests, raises thresholds, or disables telemetry to validate a fix. Threshold editing is locked while an incident is unresolved.
+Hover over the chart or focus it and use the arrow keys to inspect a sample.
 
-```sh
-npm run demo:stop    # stop only owned processes/containers; retain results and volumes
-npm run demo:reset   # healthy baseline; archive incident state; preserve all source edits/worktrees
-```
-
-Ctrl+C performs the same owned-process cleanup as stop. Offline reset removes **only** this Compose project's database/telemetry volumes and clears its active SQLite state after archiving it. The read-only application fixture is recreated on the next start. Online reset transactionally reseeds the owned database fixture, retains telemetry history, deploys a fresh healthy instance, clears the dashboard’s active incident state, and archives previous state. It does not remove application worktrees, local branches, PRs, or remote branches. Application evidence under `.local/results/` is preserved. Reset requires an explicit click/command; it is never performed on startup.
+</details>
 
 ## Independent validation
 
@@ -168,9 +128,62 @@ flowchart TD
 
 The controller monitors the storefront and starts an investigation when latency stays high. Codex queries metrics, logs and traces through a read-only Model Context Protocol (MCP) server. With Chrome enabled, it can also inspect the storefront and Grafana (port 3001). The [validation diagram](#independent-validation) shows the two extra Node processes that the controller starts to test the patch.
 
+## Setup and configuration
+
+[Container runtime](#choose-a-container-runtime) · [Alert and recovery settings](#monitoring-semantics) · [Browser options](#investigation-modes) · [Saved runs and reset](#save-stop-or-reset-a-run) · [Draft PRs](#configure-a-separate-github-application-repository)
+
+### Choose a container runtime
+
+Run the commands below from `perf-agent/`.
+
+**OrbStack (default).** [Install OrbStack](https://docs.orbstack.dev/install), open it and finish setup. Check the Docker engine and Compose plugin.
+
+```sh
+docker --context orbstack info
+docker --context orbstack compose version
+```
+
+The default Docker context is `orbstack`. Once both commands succeed, continue with `npm ci` in the [quick start](#quick-start).
+
+**Colima.** The launcher supports Colima, but only OrbStack has a [verified end-to-end run](docs/VERIFICATION.md). Follow the [installation guide](https://colima.run/docs/installation/) or use Homebrew.
+
+```sh
+brew install colima docker docker-compose
+colima start --runtime docker --cpus 4 --memory 6
+docker --context colima info
+docker --context colima compose version
+```
+
+If Docker cannot find `compose`, follow the [Homebrew plugin configuration instructions](https://formulae.brew.sh/formula/docker-compose) to add Homebrew's CLI plugin directory to your existing `~/.docker/config.json`. Preserve any existing settings. The VM uses 4 CPUs and 6 GiB of memory. Allow extra host memory for Node and Chrome.
+
+For Colima, create the ignored local configuration file.
+
+```sh
+cp -n config/local.example.json config/local.json
+```
+
+Edit `config/local.json` and set `"dockerContext": "colima"`. For a named Colima profile, use its exact context from `docker context ls`, such as `colima-demo`. Keep the checkout under your home directory, which Colima shares by default, or configure a Colima mount for its location. The collector uses `host.docker.internal` to scrape the native Mac app. Retain Colima's default mapping for that hostname.
+
+Continue with `npm ci` in the [quick start](#quick-start).
+
+**Switching engines.** The demo always uses the configured context, even if you change the global Docker context. To switch engines, run `npm run demo:stop` **before** changing `dockerContext`, then start the other engine. Images and database/telemetry volumes are separate per engine. Local investigation state and evidence remain in `.local`.
+
 ### Monitoring semantics
 
-The monitor and dashboard use `src/metrics.ts` together:
+With the [demo profile](config/demo.json), the controller checks telemetry for the deployed storefront’s `/api/products` route every 3 seconds. Each deployment starts a new measurement window.
+
+| Signal      | Default behavior                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| Enough data | At least 50 estimated requests in the last 30 seconds and a heartbeat no older than 12 seconds.                      |
+| Incident    | Server p95 stays strictly above 180 ms for 20 seconds. Only one incident can be open at a time.                      |
+| Recovery    | After deployment, server p95 stays below 70% of the threshold (126 ms) for 20 seconds. A 60-second cooldown follows. |
+
+**Insufficient data** or **Telemetry unavailable** resets both timers. A gap longer than 2.5 polling intervals also resets them. Threshold editing is locked during an unresolved incident.
+
+<details>
+<summary>Inspect the Prometheus query and change the monitoring window</summary>
+
+The monitor and dashboard use [the same query](src/metrics.ts). Replace `<current>` with the active deployment ID.
 
 ```promql
 histogram_quantile(0.95,
@@ -179,96 +192,105 @@ histogram_quantile(0.95,
   }[30s])))
 ```
 
-This aggregates histogram buckets before computing p95. Request rate and sample count use the same route, service, deployment and window. Window sample counts use Prometheus `increase` extrapolation and are displayed as estimates. Server errors are HTTP 5xx over the same request count. Exporter wall-clock heartbeat freshness prevents old points appearing healthy. Low traffic is **insufficient**, stale/failed telemetry is **unavailable**, and both interrupt the sustained-breach timer. Equality with the threshold does not alert. New deployments get new IDs and new windows. Missing polling intervals break sustained evaluation.
+The query combines histogram buckets before computing p95. The dashboard uses the same filters and window for request rate, estimated request count (Prometheus `increase`) and the fraction of requests returning HTTP 5xx.
 
-The demo defaults are 180ms threshold, 30s window, 20s sustained breach, minimum 50 requests, 12s freshness, recovery below 70% of threshold for 20s, then 60s cooldown. Only one unresolved incident is allowed. Deployment uniqueness and persisted incident/thread IDs prevent duplicate investigations.
+For a five-minute window and longer alert and recovery periods, stop the demo and start it with the [monitor profile](config/monitor.json).
 
 ```sh
-cp -n config/local.example.json config/local.json
-# Edit ignored config/local.json as needed.
-PERF_PROFILE=monitor npm run demo  # 5-minute window and slower sustained/cooldown settings
+PERF_PROFILE=monitor npm run demo
 ```
 
-Grafana's provisioned dashboard exposes `window` (30s/300s) and deployment selectors. Its queries use the same histogram definition; select the corresponding profile window. The main dashboard always uses the active controller window. Detailed configuration is validated by `src/config.ts`.
+In Grafana, select the current deployment and the matching `window` (30s or 300s). The main dashboard uses the controller's window automatically.
+
+</details>
 
 ### Investigation modes
 
-Most Macs can use the default. Keep managed browser policies in place. All modes require successful metrics, structured logs, trace search and trace detail reads before editing. The same independent correctness and performance tests run in every mode.
+Every investigation needs metrics, structured logs, a trace search and the details of a trace before the controller allows a fix. Chrome 149+ in `/Applications` can provide extra evidence. All modes use the same correctness and performance checks.
 
 | `investigationMode` | Behavior                                                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `"auto"` (default)  | Uses Chrome when available. Falls back to telemetry and source code if Chrome is missing, too old or unable to open a debugging session. |
-| `"telemetry-only"`  | Skips every Chrome check and omits Chrome MCP from both agent turns.                                                                     |
-| `"browser"`         | Requires Chrome 149+ and a working debugging connection. A browser prerequisite failure stops preflight.                                 |
+| `"telemetry-only"`  | Skips all Chrome checks and leaves browser tools out of both Codex turns.                                                                |
+| `"browser"`         | Requires Chrome and a working debugging connection. A failed browser check stops preflight.                                              |
 
-**Upgrading an existing checkout** — If `config/local.json` explicitly sets `"investigationMode": "browser"`, change that value to `"auto"` or remove the property to use automatic selection. Keep the other local settings. Restart the demo after configuration changes.
+To change modes, run `cp -n config/local.example.json config/local.json`, edit `investigationMode` in `config/local.json` and restart. If an older checkout specifies `"browser"`, switch to `"auto"` to allow fallback. Keep managed browser policies in place.
 
-`npm run demo:preflight` and `npm run demo` both report the selected mode. **Reset Demo** checks Chrome availability again in auto mode, so the next run can pick up a change without restarting the controller. If the Mac reports that remote debugging is disabled, preflight skips the browser launch. Otherwise it checks the Chrome version and calls `list_pages` through the pinned Chrome DevTools MCP in a temporary headless profile. This tests the actual connection without navigating or accessing your personal browser session.
+Local settings override the [profile defaults](src/config.ts). Dashboard settings saved for the threshold or model take precedence until reset. Both `npm run demo:preflight` and `npm run demo` report the selected mode.
 
-With browser evidence enabled, the controller requires visits to the storefront and Grafana, search interaction, network inspection, a screenshot and a completed browser performance trace. In auto mode, an observed Chrome MCP startup or connection failure during investigation also allows telemetry-only diagnosis on the same incident and thread. Skipping required steps, missing telemetry or requesting extra permissions still blocks the workflow. The dashboard, incident history and generated PR evidence identify the mode and any fallback reason. Ordinary browser access to the dashboard, storefront and Grafana works without remote debugging.
+<details>
+<summary>How Chrome checks and fallback work</summary>
 
-### Codex boundary and lifecycle
+In auto mode, **Reset Demo** checks browser availability again. If macOS reports that remote debugging is disabled, the controller skips the browser launch. Otherwise, for a compatible Chrome version it calls `list_pages` through Chrome DevTools MCP in a temporary headless profile. This checks the connection without using your personal session.
 
-- `initialize` is acknowledged before `initialized`; JSONL request IDs match responses. Public notifications stream into SQLite and the dashboard.
-- One thread/worktree per incident. Investigation and editing are separate schema-constrained turns on that thread. No reasoning items or hidden chain-of-thought are displayed or persisted in dashboard events.
-- Chrome DevTools MCP is pinned, uses a separate headless profile per incident, allows only local app/candidate/Grafana URLs, and disables usage statistics and CrUX queries. It supplies browser interaction, network inspection, screenshots and performance traces. No desktop-app computer-use tools are assumed. Coordinate-based screenshot control is an optional Chrome MCP `--experimental-vision` extension, not required by this demo.
-- A separate read-only MCP provides PromQL, LogQL and Tempo search/trace reads. Telemetry tool success is always required before the editing phase; browser evidence is additionally required when the selected mode is `browser`.
-- The app-server runs with a dedicated ignored Codex home. A local symlink reuses the existing `~/.codex/auth.json`; user-wide MCP/plugin settings are not imported. Model can be configured, or the authenticated app-server default is used.
-- The turn sandbox permits application-worktree writes only, excludes temporary write roots, and disables shell network access. MCP services are separately configured by the controller. The application agent is instructed not to inspect other repositories/history or operate orchestration.
-- The configured allowlist of local browser tools is pre-authorized; telemetry tools are annotated read-only. Requests for additional permission escalation are **declined**, recorded, and move the incident to Blocked; there is no automatic full-access approval. Unknown server requests receive an error. Cancellation uses `turn/interrupt`, then shuts down the owned app-server.
-- Default limits: 15 minutes and maximum two workflow attempts. Token usage is recorded and displayed without a token budget cap. A timer interrupts investigation turns that exceed the time budget.
-- Restarts preserve unfinished work and show Blocked. **Retry same incident** resumes the saved phase/thread. A thread-start intent with no recoverable ID blocks rather than risk duplicate model work. No automatic replay of uncertain side effects. Reset starts a new incident instead of silently reusing a failed one.
+With browser evidence enabled, Codex visits the storefront and Grafana, exercises search, inspects network requests, takes a screenshot and records a performance trace. In auto mode, an observed Chrome startup or connection failure during investigation allows Codex to continue on the same thread using telemetry. Missing required evidence or requesting extra permissions still blocks the workflow. The dashboard and PR evidence show the selected mode and any fallback reason.
+
+</details>
+
+## Save, stop or reset a run
+
+- **Save a rehearsal.** Once the workflow and controls finish, open **Saved runs**, enter a name and click **Save Run**. You can save blocked outcomes too. Open the snapshot in another tab to compare it with a fresh run. It retains the chart, settings, agent events, diagnosis, patch, measurements and evidence copies across resets and restarts.
+- **Reopen or delete a snapshot.** Bookmark its read-only URL. The local controller must be running. After restarting, authorize your browser with the new launch link first. Live queries and deployment controls are disabled in snapshots. **Delete** on the live dashboard removes only the selected snapshot and its evidence copies after confirmation.
+- **Stop.** Ctrl+C or `npm run demo:stop` stops owned processes and containers while preserving results and volumes.
+- **Reset.** Use **Reset Demo** or `npm run demo:reset` to archive active state and start over. Online reset reseeds the fixture and deploys a healthy instance while retaining telemetry history. Offline reset removes this Compose project's database and telemetry volumes. The fixture returns at next launch. Both preserve worktrees, branches, PRs and `.local/results/`. Startup never resets the demo automatically.
 
 ## Configure a separate GitHub application repository
 
-The framework never publishes to the surrounding research/framework repository. It initializes `.local/application` as an independent Git repository containing only the bundled app, with `main` (healthy) and `demo-regression` (affected). Local workflow works without GitHub; the dashboard shows **publishing unconfigured** and saves a branch plus `.local/results/<incident>/PR.md`.
+By default, the demo keeps the patch and PR body local. Configure a target only if you want the controller to **publish a draft PR automatically after validation**. The demo never merges a PR or deploys remotely.
 
-Create or choose a **dedicated empty application repository yourself**, with your preferred visibility. No repository is created automatically. Then:
+1. Create a **dedicated empty GitHub repository** for the bundled application. Install the GitHub CLI and run `gh auth login`. The example below assumes GitHub SSH access.
+2. Replace `OWNER/REPO` with that repository. From `perf-agent/`, publish the healthy and affected branches of the demo app.
 
-```sh
-npm run demo:setup
-# Replace OWNER/REPO with your explicitly chosen application target.
-git -C .local/application remote add demo-target git@github.com:OWNER/REPO.git
-git -C .local/application push demo-target main demo-regression
-cp -n config/local.example.json config/local.json
-# Set targetRemote to git@github.com:OWNER/REPO.git and targetBase to demo-regression.
-gh auth status
-npm run demo
-```
+   ```sh
+   npm run demo:setup
+   git -C .local/application remote add demo-target git@github.com:OWNER/REPO.git
+   git -C .local/application push demo-target main demo-regression
+   cp -n config/local.example.json config/local.json
+   ```
 
-The target base must exactly match the affected revision, preventing unrelated PRs. Publishing pushes the incident's unique `codex/perf-…` branch without force, looks up any existing PR before creation, then uses `gh pr create --draft`. Retrying checks existing PR state instead of duplicating it. The PR contains symptom/revision, diagnosis, evidence references, changes, correctness checks, methodology, measurements and uncertainties. Sensitive raw screenshots/traces are retained locally, not automatically uploaded. No merging or remote deployment occurs.
+3. Edit `config/local.json`. Set `targetRemote` to the exact URL used for `demo-target` and `targetBase` to `demo-regression`. Keep your other local settings.
+4. Check `gh auth status`, then start or restart the demo with `npm run demo`.
+
+The [publisher](src/publish.ts) verifies that the remote base matches the affected commit. It checks for an existing draft before pushing the validated commit on the incident's `codex/perf-…` branch. If publishing fails, use **Retry publishing** in **Fix & Verification**. The PR includes the diagnosis, patch summary, measurements and uncertainties. The publisher does not attach raw screenshots or traces.
 
 ## Files and security
 
-- `demo-app/`: standalone bundled application; copied into its own Git repository at setup.
-- `src/`: controller, app-server client, monitoring, telemetry MCP, benchmarks, lifecycle.
-- `web/`: Svelte/TypeScript dashboard; no CDN fonts/scripts or hosted dependencies at runtime.
-- `scenario/`, `fixtures/`, `config/`, `grafana/`: controller-owned, versioned inputs.
-- `.local/`: ignored SQLite state, Codex credentials link, profiles, worktrees, releases, logs and evidence. Do not publish this directory.
-- `docs/protocol/`: selected schema files generated from the installed Codex CLI 0.155.1.
+| Location                                                                                 | Contents                                                                                       |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [demo-app/](demo-app/)                                                                   | Bundled storefront copied into its own repository during setup                                 |
+| [src/](src/)                                                                             | Controller, app-server client, monitoring, telemetry MCP and benchmarks                        |
+| [web/](web/)                                                                             | Svelte dashboard with local assets                                                             |
+| [scenario/](scenario/), [fixtures/](fixtures/), [config/](config/), [grafana/](grafana/) | Controller-owned revisions, data and configuration                                             |
+| [docs/protocol/](docs/protocol/)                                                         | Selected schemas generated from Codex CLI 0.155.1                                              |
+| `.local/`                                                                                | SQLite state, Codex credentials link, browser profiles, worktrees, releases, logs and evidence |
 
-The dashboard binds to loopback and requires a launch token, exchanged for an HttpOnly SameSite cookie. Browser-agent profiles have no dashboard token. Compose database/telemetry ports bind to loopback. The storefront listens on all host interfaces so the container collector can scrape it; use this synthetic demo on a trusted local network. PostgreSQL credentials are disposable fixture-only values; the app role has SELECT-only access. Use normal `codex login` and `gh auth login`; never put tokens in source/config or commit `.local`.
+**Keep `.local/` private.** Evidence may contain source and request data. Keep tokens out of source and configuration files.
 
-This is a local demonstration boundary, not a hardened multi-tenant sandbox: MCP processes run with host-user permissions, and candidate application code executes locally. Review changes before adapting this to untrusted repositories or real data. Artifacts may contain source or request data. Inference sends selected evidence to OpenAI.
+The dashboard and Compose ports bind to loopback. The dashboard exchanges its launch token for an HttpOnly SameSite cookie. Agent browser profiles never receive that token. The storefront and both test copies listen on all host interfaces so the collector in Docker can read their metrics. The app uses disposable credentials with read-only access to the catalog. MCP processes run with host-user permissions.
+
+### Codex boundary and lifecycle
+
+- **Evidence.** Each incident gets one thread and one worktree. Investigation and fixing use separate schema-constrained turns. The controller checks [required evidence](#investigation-modes) before the fixing turn. The dashboard shows public events and findings only.
+- **Tools.** The read-only telemetry MCP supports PromQL, LogQL and Tempo search and trace reads. Chrome DevTools MCP uses a dedicated headless profile per incident, restricts URLs to the local app, candidate and Grafana, and disables usage statistics and CrUX queries.
+- **Permissions.** The app-server uses a dedicated Codex home without importing user-wide MCP or plugin settings. It links to `~/.codex/auth.json` when available. See [login troubleshooting](docs/TROUBLESHOOTING.md) for other credential stores. Shell networking and temporary write roots are disabled. The sandbox allows writes only in the incident worktree. Requests for additional permissions are declined, recorded and shown as **Blocked**.
+- **Limits.** The default budget is 15 minutes and at most two workflow attempts. The controller records token usage without a token cap. Cancellation sends `turn/interrupt` and shuts down the owned app-server.
+- **Restart.** Unfinished incidents return as **Blocked**. **Retry same incident** resumes the saved phase and thread within the remaining budget. If the controller cannot recover a thread ID after starting a thread, it blocks to avoid duplicate work. Reset the demo to start fresh.
 
 ## Verification
 
+See the [verification record](docs/VERIFICATION.md) and [dependency pins](docs/SOURCES.md) for the tested setup.
+
 ```sh
-npm test               # alert, histogram, SQLite, transition and protocol tests
-npm run check          # TypeScript + Svelte checks
+npm test
+npm run check
 npm run build
-npm run test:protocol  # actual installed app-server initialization/auth/model-list, no model turn
-npm run test:e2e       # while demo is running; explicitly resets demo, then real full workflow
 ```
 
-The end-to-end runner produces `.local/results/e2e.json` only after healthy traffic, a sustained breach, exactly one real investigation, a validated patch and measured deployment recovery. It reports publishing status honestly. It does not fabricate agent events or a PR URL. See [verification record](docs/VERIFICATION.md) for what was actually exercised on the implementation machine.
-
-## Presenter and troubleshooting
-
-See [the 5-step presenter script](docs/PRESENTER.md), [troubleshooting](docs/TROUBLESHOOTING.md), and [sources / dependency pins](docs/SOURCES.md).
+- `npm run test:protocol` checks the installed Codex app-server, authentication and model list without a model turn.
+- `npm run test:e2e` **resets the running demo** and uses real Codex turns. Run it in a second terminal from `perf-agent/`. It deploys the regression, waits for validation, deploys the candidate locally and writes `.local/results/e2e.json` after measured recovery. A configured GitHub target enables draft publishing during this test too.
 
 ## Connect another application
 
-The app-server, SQLite workflow, monitoring and publishing modules are separate from the bundled app. To supply another app, implement a trusted adapter for repository setup and immutable baseline/candidate launch (`src/system.ts`), expected correctness and load requests (`src/benchmark.ts`), editable-path policy (`src/controller.ts`), and metric filters (`src/metrics.ts`). Supply your deployment identifiers and equivalent reproducible fixtures. Configure a separate GitHub remote/base. Do not just point this demo at a production repository: its catalog tests and deployment adapter are intentionally specific to the included storefront.
+The app-server, SQLite workflow, monitoring and publishing modules are separate from the bundled app. The included tests and deployment code assume the bundled storefront. To adapt the demo, use trusted code and reproducible synthetic data. Replace the [repository and launch logic](src/system.ts), [correctness checks and load requests](src/benchmark.ts), [allowed edit paths](src/controller.ts) and [metric filters](src/metrics.ts). Supply your own deployment IDs and a separate GitHub target if publishing.
 
-Current limitations: one app, one route, one active incident; no multi-controller failover or fully automatic crash resume; short local benchmarks are noisy and can block; model diagnosis and patches are not guaranteed; a model may decline or need permission outside the narrow sandbox. Results survive clean shutdown. Abrupt host/process failure can leave child processes needing manual ownership inspection (see troubleshooting). The app-server API is experimental; upgrades require regenerated schemas and protocol/runtime verification.
+The demo supports one app, one route and one active incident. A run can block on noisy measurements, an unsuccessful patch or a permission request. There is no controller failover. After a crash, [check process ownership](docs/TROUBLESHOOTING.md) before restarting. The app-server API is experimental. Regenerate the schemas and verify the protocol and runtime when upgrading.
